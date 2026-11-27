@@ -184,6 +184,7 @@ Add a line here for every notable change (newest first).
 
 | Date | Change |
 |---|---|
+| 2026-11-27 | Availability: workers mark open shifts they can work in a month calendar (Dienstplan → Meine Verfügbarkeit); new table `shift_availability`; service worker `pb-app-v24` |
 | 2026-11-27 | Test environment: second Supabase project, `scripts/test-db.sh`, fake seed data, `scripts/dev-server.py` (localhost uses the test DB by default) |
 | 2026-11-22 | Moved to GitHub; Netlify and Supabase deploys automated; database baseline exported; this file added |
 | 2026-11-20 | Last hand-delivered version (zip, service worker `pb-app-v23`) and Update 26 (shift reminders) |
