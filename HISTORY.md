@@ -117,9 +117,9 @@ the schema was exported (see below).
 2. **Nothing is edited by hand anymore**: not in the Supabase SQL editor, not in the Supabase
    Edge Function editor, and no zip uploads to Netlify. The next deploy from GitHub would
    overwrite or contradict manual changes.
-3. **There is no test database yet.** Local testing, preview links and the live app **all use
-   the live database with real data**. Anything you click (delete, send, assign) really happens.
-   Test carefully, ideally with your own account.
+3. **Test locally on the test database** (`python3 scripts/dev-server.py`, see README → Test environment).
+   Netlify **preview links and the live app still use the live database with real data**: anything you
+   click there (delete, send, assign) really happens. Try new SQL on the test database first.
 4. **Demo mode is currently not available.** The app only runs in demo mode if `config.js` has
    no Supabase details **and** a file `app/demo-daten.js` exists. That file was not part of the
    handed-over zip.
@@ -162,8 +162,14 @@ new SQL and deploys `send-push` if it changed.
 
 ## 6. Open points
 
-- [ ] **Test environment:** a second (free) Supabase project for branches and previews, so new
-      SQL and features can be tried without touching live data
+- [x] **Test environment:** a second (free) Supabase project with fake data, used by
+      `scripts/dev-server.py` on localhost (see README → Test environment). Netlify previews still use live.
+- [ ] **Push address is hard-coded:** `notifications_push()` contains the live project URL and anon key.
+      Make it configurable so the same migrations work for every project (test overrides it for now).
+- [ ] **Missing from the database export:** the app calls `create_shift_week`, `publish_shift_week`
+      and the table `shift_targets` (week planning, Soll per person), but none of them is in any migration.
+      Check whether they exist on live; if not, "Woche anlegen", "Woche veröffentlichen" and Soll don't work there.
+- [ ] Remove the unused table `player_permissions` and function `has_permission()`
 - [ ] Recreate demo data (`app/demo-daten.js`) or remove demo mode
 - [ ] Check the Supabase GitHub integration (“Supabase Preview” check) and keep
       “Deploy to production” switched off there, because GitHub Actions does this job
@@ -178,5 +184,6 @@ Add a line here for every notable change (newest first).
 
 | Date | Change |
 |---|---|
+| 2026-11-27 | Test environment: second Supabase project, `scripts/test-db.sh`, fake seed data, `scripts/dev-server.py` (localhost uses the test DB by default) |
 | 2026-11-22 | Moved to GitHub; Netlify and Supabase deploys automated; database baseline exported; this file added |
 | 2026-11-20 | Last hand-delivered version (zip, service worker `pb-app-v23`) and Update 26 (shift reminders) |
