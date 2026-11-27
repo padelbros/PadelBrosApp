@@ -55,6 +55,7 @@ A second, free Supabase project with the same structure as live and **fake data 
 | `scripts/test-db.sh` | `migrate` (run new migrations on the test DB), `seed` (load fake data), `reset` (wipe data + seed), `psql` (SQL shell). Refuses to run against live. |
 | `supabase/test/seed.sql` | The fake data: 3 teams, 16 people, sessions, an absence with an applicant, tasks, an event, two months of shifts (some open). Your email from `.env.test` becomes super admin, planner and staff. |
 | `supabase/test/overrides.sql` | Test-only fixes applied after migrations (push trigger points at the test project, not live). |
+| `scripts/test-login.sh` | Login without email: `scripts/test-login.sh` (you) or `scripts/test-login.sh lena` (any test person). Prints a code and a link. Needs `TEST_SUPABASE_SECRET_KEY` in `.env.test`. |
 | `scripts/dev-server.py` | Serves `app/` locally. Default: test DB on :8000. `--live`: live DB on :8001. Doesn't modify `app/`. |
 
 **One-time setup**
