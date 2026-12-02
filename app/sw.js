@@ -1,7 +1,7 @@
 // PadelBros App – Service Worker
 // Speichert nur die App-Hülle (Seite, Icons, Bibliothek) für schnelles Öffnen.
 // Daten aus Supabase (Spieler, Aufgaben, Mitteilungen) werden NIE zwischengespeichert.
-const CACHE = "pb-app-v24";
+const CACHE = "pb-app-v25";
 const SHELL = ["./", "./index.html", "./config.js", "./pwa.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
