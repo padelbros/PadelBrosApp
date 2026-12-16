@@ -213,23 +213,32 @@
 .pb .cal-c.off{border:0;background:none;cursor:default}.pb .cal-c.today{border-color:var(--orange)}.pb .cal-c.sel{background:var(--pill);border-color:var(--orange)}
 .pb .cal-d{font-size:12px;font-weight:700}.pb .cal-t{font-size:10.5px;line-height:1.2;background:var(--soft);border-radius:4px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pb .cal-more{font-size:10.5px;color:var(--muted)}
-/* Trainings-Kalender: eigene Trainings orange, offene Plätze gestrichelt, Bewerbungen hell, abgesagt grau */
+/* Trainings-Kalender: farbige Einträge mit fetter Uhrzeit, Teamname nur auf breiten Bildschirmen */
 .pb .trsub{margin-bottom:18px}
-.pb .cal-t.tr-mine{background:var(--orange);color:#fff}
-.pb .cal-t.tr-open{background:#fff;border:1px dashed var(--orange);color:var(--orange-d);padding:0 2px}
-.pb .cal-t.tr-app{background:var(--pill);color:var(--orange-d)}
-.pb .cal-t.tr-off{color:var(--off);text-decoration:line-through}
 .pb .trcal{gap:4px}
-.pb .trcal .cal-c{min-height:84px;padding:4px}
+.pb .trcal .cal-c{min-height:84px;padding:4px;gap:3px}
 .pb .trcal .cal-c.today{border:2px solid var(--orange);padding:3px;box-shadow:0 0 0 3px rgba(198,105,58,.15)}
 .pb .trcal .cal-c.today .cal-d{align-self:flex-start;background:var(--orange);color:#fff;border-radius:99px;padding:0 6px;line-height:18px}
 .pb .trcal .cal-c.past{opacity:.5}
-.pb .trcal .cal-t{font-size:11px;padding:2px 3px}
-@media (min-width:700px){.pb .trcal .cal-c{min-height:104px}.pb .trcal .cal-d{font-size:13px}}
+.pb .trx{display:block;border-radius:5px;padding:2px 4px;font-size:11px;line-height:1.25;border:1.5px solid transparent;text-align:left;min-width:0}
+.pb .trx b{display:block;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb .trx .tn{display:none;font-size:11px;font-weight:600;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+@media (min-width:700px){.pb .trcal .cal-c{min-height:112px;padding:5px}.pb .trcal .cal-d{font-size:13px}.pb .trx .tn{display:block}.pb .trx{font-size:12px;padding:3px 5px}}
+.pb .trx.tr-mine{background:var(--orange);color:#fff}
+.pb .trx.tr-asg{background:var(--swap);color:#fff}
+.pb .trx.tr-away{background:#fff;border-color:var(--orange);color:var(--orange-d)}
+.pb .trx.tr-away b{text-decoration:line-through}
+.pb .trx.tr-app{background:var(--pill);border:1.5px dashed var(--orange);color:var(--orange-d)}
+.pb .trx.tr-open{background:var(--ok);color:#fff}
+.pb .trx.tr-spot{background:#EAF5EE;border-color:#BFDCCB;color:var(--ok)}
+.pb .trx.tr-other{background:var(--soft);color:var(--ink)}
+.pb .trx.tr-off{background:none;color:var(--off)}
+.pb .trx.tr-off b{text-decoration:line-through}
 .pb .trhead{display:flex;align-items:center;gap:8px}
 .pb .trfilters{margin:0 0 12px}
-.pb .trlegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:13px;color:var(--text)}
-.pb .trlegend .cal-t{display:inline-block;margin-right:5px;min-width:22px}
+.pb .trlegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 6px;font-size:13px;color:var(--text)}
+.pb .trlegend>span{display:inline-flex;align-items:center;gap:6px}
+.pb .trlegend .trx{display:inline-block;width:26px;height:16px;padding:0}
 /* Verfügbarkeit: Tage ohne offene Schicht ausgegraut, markierte Schichten grün */
 .pb .cal-c.na{background:var(--soft);border-color:transparent;color:var(--off);cursor:default}
 .pb .cal-t.av{background:#fff;border:1px dashed var(--line);color:var(--text)}
@@ -431,7 +440,14 @@ Object.assign(I18N_EN, {
   "Alle Teams": "All teams", "Alle Teams.": "All teams.", "Meine Trainings": "My trainings", "Heute": "Today", "Alle": "All",
   "Alle Trainings im Überblick. Tippe auf einen Tag für die Details.": "All trainings at a glance. Tap a day for details.",
   "Deine Trainings und offene Plätze, auf die du dich bewerben kannst. Tippe auf einen Tag für die Details.": "Your trainings and open spots you can apply for. Tap a day for details.",
-  "Zum heutigen Tag": "Go to today",
+  "Zum heutigen Tag": "Go to today", "Training": "Training", "Trainings.": "Trainings.",
+  "Ganzen Monat zeigen": "Show whole month", "An diesem Tag gibt es keine Treffer für diesen Filter.": "No matches for this filter on this day.",
+  "In diesem Monat gibt es keine offenen Plätze.": "There are no open spots this month.", "In diesem Monat hast du keine Trainings.": "You have no trainings this month.",
+  "Du bist in keinem festen Team – deshalb gibt es hier keine eigenen Trainings.": "You're not in a fixed team, so there are no trainings of your own here.",
+  "In diesem Monat gibt es keine offenen Plätze für dich.": "There are no open spots for you this month.",
+  "Dir ist kein Pool zugeordnet – deshalb gibt es keine Plätze „für dich“. Ein Admin kann dich einem Pool zuordnen.": "You're not assigned to a pool, so there are no spots \"for you\". An admin can assign you to a pool.",
+  "Dein Team": "Your team", "Du spielst (Ersatz)": "You play (replacement)", "Abgemeldet": "Absent", "Offener Platz": "Open spot", "Andere Trainings": "Other trainings",
+  "Deine Trainings, Bewerbungen und offene Plätze auf einen Blick. Tippe auf einen Tag für die Details.": "Your trainings, applications and open spots at a glance. Tap a day for details.",
   "Dein Training": "Your training", "Offen für dich": "Open for you", "Beworben": "Applied", "Fällt aus": "Cancelled", "Andere Teams": "Other teams",
   "An diesem Tag gibt es keine Trainings.": "There are no trainings on this day.",
   "Voriger Monat": "Previous month", "Nächster Monat": "Next month",
@@ -1446,7 +1462,8 @@ document.addEventListener("click", e => {
   if (D.ttab) { st.teamsTab = D.ttab; render(true); return; }
   if (D.trm) { st.trYm = D.trm; st.trDay = null; render(true); return; }
   if (D.trd) { st.trDay = D.trd; render(true); return; }
-  if (D.trf) { st.trF = D.trf; render(true); return; }
+  if (D.trf) { st.trF = D.trf; st.trDay = null; render(true); return; }
+  if (D.trdall) { st.trDay = null; render(true); return; }
   if (D.trtoday) { st.trYm = null; st.trDay = null; render(true); return; }
   if (D.dteam) { st.dashTeam = D.dteam; render(true); return; }
   if (D.guest) { guestSheet(D.guest); return; }
@@ -3283,12 +3300,8 @@ const TRN_VIEWS = new Set(["start", "mine", "pool", "apps", "trcal", "teams"]);
 // Unterseiten, die diese Person sehen darf – gleiche Regeln wie vorher bei den einzelnen Menüpunkten
 function trainingTabs(me, appsOpen, showPool) {
   const t = [];
-  if (showPool) {
-    t.push(["start", "Offene Plätze"]);
-    if (me.team_id) t.push(["mine", "Meine Termine"]);
-    t.push(["pool", "Für dich offen"], ["apps", "Bewerbungen" + (appsOpen ? ` (${appsOpen})` : "")]);
-  }
-  if (showPool || canCoach()) t.push(["trcal", "Alle Teams"]);
+  if (showPool || canCoach()) t.push(["trcal", "Training"]);
+  if (showPool) t.push(["apps", "Bewerbungen" + (appsOpen ? ` (${appsOpen})` : "")]);
   if ((me.is_coach || me.is_admin) && st.api.coachAddPlayer) t.push(["teams", "Teams"]);
   return t;
 }
@@ -3297,50 +3310,68 @@ function trSubnav(tabs) {
   return `<div class="wrap trsub"><div class="chips" role="group" aria-label="Trainings">${tabs.map(([k, l]) =>
     `<button class="chip" data-nav="${k}" aria-pressed="${st.view === k}">${l}</button>`).join("")}</div></div>`;
 }
-// Monatskalender "Alle Teams". Admins und Trainer sehen alle Trainings, Spieler ihre eigenen
+// Monatskalender (Unterseite "Training"). Admins und Trainer sehen alle Trainings, Spieler ihre eigenen
 // (Team, Replacement, Bewerbung) und offene Plätze, auf die sie sich bewerben können.
 // Filter: Alle · Offene Plätze (jedes Team) · Meine Trainings · Für dich offen
 const TR_FILTERS = [["all", "Alle"], ["open", "Offene Plätze"], ["mine", "Meine Trainings"], ["foryou", "Für dich offen"]];
+const TR_KINDS = [["mine", "Dein Team"], ["asg", "Du spielst (Ersatz)"], ["away", "Abgemeldet"], ["app", "Beworben"],
+  ["open", "Offen für dich"], ["spot", "Offener Platz"], ["other", "Andere Trainings"], ["off", "Fällt aus"]];
 function viewTrainCal() {
-  const d = st.data, all = canCoach(), today = isoToday(), f = st.trF || "all";
+  const d = st.data, me = st.me, all = canCoach(), today = isoToday(), f = st.trF || "all";
   const ym = st.trYm || today.slice(0, 7), [Y, M] = ym.split("-").map(Number);
   const first = new Date(Date.UTC(Y, M - 1, 1)), days = new Date(Date.UTC(Y, M, 0)).getUTCDate(), lead = (first.getUTCDay() + 6) % 7;
-  const kind = i => i.s.cancelled ? "off" : (i.isMine || i.myAsg) ? "mine" : i.myApp ? "app"
-    : (!i.isMine && i.poolMatch && i.open > 0 && i.future) ? "open" : "other";
+  const openSpot = i => !i.s.cancelled && i.open > 0 && i.future;
+  const kind = i => i.s.cancelled ? "off" : i.myAsg ? "asg" : i.isMine ? (i.myAbs ? "away" : "mine") : i.myApp ? "app"
+    : (openSpot(i) && i.poolMatch) ? "open" : openSpot(i) ? "spot" : "other";
   const own = i => i.isMine || !!i.myAsg || !!i.myApp;
-  const show = (i, k) => f === "open" ? !i.s.cancelled && i.open > 0 && i.future
-    : f === "mine" ? i.isMine || !!i.myAsg
-    : f === "foryou" ? k === "open" || (k === "app" && i.live)
-    : all || (k !== "other" && (k !== "off" || own(i)));
-  const byDay = {};
+  const pass = {
+    all: (i, k) => all || ["mine", "asg", "away", "app", "open"].includes(k) || (k === "off" && own(i)),
+    open: i => openSpot(i),
+    mine: i => i.isMine || !!i.myAsg,
+    foryou: (i, k) => k === "open" || (k === "app" && i.live),
+  };
+  const byDay = {}, used = new Set(), count = { all: 0, open: 0, mine: 0, foryou: 0 }, hits = [];
   for (const s of d.sessions) {
     const iso = isoDay(s.starts_at);
     if (!iso.startsWith(ym) || !d.team[s.team_id]) continue;
     const i = info(s), k = kind(i);
-    if (show(i, k)) (byDay[iso] ||= []).push(Object.assign(i, { kind: k }));
+    for (const key in pass) if (pass[key](i, k)) count[key]++;
+    if (pass[f](i, k)) { Object.assign(i, { kind: k }); (byDay[iso] ||= []).push(i); used.add(k); hits.push(i); }
   }
-  const sel = st.trDay && st.trDay.startsWith(ym) ? st.trDay : (today.startsWith(ym) ? today : `${ym}-01`);
-  const short = i => `${fTime(i.s.starts_at)}${all || f === "open" ? " " + i.team.name : ""}`;
+  const picked = st.trDay && st.trDay.startsWith(ym) ? st.trDay : null;
+  const sel = picked || (today.startsWith(ym) ? today : `${ym}-01`);
+  const entry = i => `<span class="trx tr-${i.kind}" data-notr><b>${fTime(i.s.starts_at)}</b><span class="tn">${esc(i.team.name)}</span></span>`;
   const cells = [];
   for (let k = 0; k < lead; k++) cells.push('<div class="cal-c off"></div>');
   for (let n = 1; n <= days; n++) {
     const iso = `${ym}-${String(n).padStart(2, "0")}`, L = byDay[iso] || [];
-    cells.push(`<button class="cal-c${iso === today ? " today" : ""}${iso < today ? " past" : ""}${iso === sel ? " sel" : ""}" data-trd="${iso}"${iso === today ? ' aria-current="date"' : ""}><span class="cal-d">${n}</span>${L.slice(0, 3).map(i =>
-      `<span class="cal-t tr-${i.kind}" data-notr>${esc(short(i))}</span>`).join("")}${L.length > 3 ? `<span class="cal-more">+${L.length - 3}</span>` : ""}</button>`);
+    cells.push(`<button class="cal-c${iso === today ? " today" : ""}${iso < today ? " past" : ""}${iso === sel ? " sel" : ""}" data-trd="${iso}"${iso === today ? ' aria-current="date"' : ""}><span class="cal-d">${n}</span>${L.slice(0, 3).map(entry).join("")}${L.length > 3 ? `<span class="cal-more">+${L.length - 3}</span>` : ""}</button>`);
   }
   const month = new Intl.DateTimeFormat(LANG === "en" ? "en-GB" : "de-DE", { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
+  // "Alle": ein Tag (heute oder angetippt). Mit Filter: alle Treffer im Monat ab heute – oder nur der angetippte Tag.
   const dayList = byDay[sel] || [];
-  const leg = (k, l) => `<span><span class="cal-t tr-${k}">&nbsp;</span>${l}</span>`;
-  const notToday = sel !== today;
-  return `<div class="wrap"><h1 class="display sm">Alle Teams.</h1>
-    <p class="intro">${all ? "Alle Trainings im Überblick. Tippe auf einen Tag für die Details." : "Deine Trainings und offene Plätze, auf die du dich bewerben kannst. Tippe auf einen Tag für die Details."}</p>
-    <div class="chips trfilters" role="group" aria-label="Filter">${TR_FILTERS.map(([k, l]) => `<button class="chip" aria-pressed="${f === k}" data-trf="${k}">${l}</button>`).join("")}</div>
+  const monthList = hits.filter(i => ym !== today.slice(0, 7) || isoDay(i.s.starts_at) >= today);   // aktueller Monat: ab heute, sonst ganzer Monat
+  const why = {
+    open: "In diesem Monat gibt es keine offenen Plätze.",
+    mine: me.team_id ? "In diesem Monat hast du keine Trainings." : "Du bist in keinem festen Team – deshalb gibt es hier keine eigenen Trainings.",
+    foryou: me.pools.length ? "In diesem Monat gibt es keine offenen Plätze für dich." : "Dir ist kein Pool zugeordnet – deshalb gibt es keine Plätze „für dich“. Ein Admin kann dich einem Pool zuordnen.",
+  };
+  const listHtml = f === "all" || picked
+    ? (dayList.length ? groupByDay(dayList) : `<h3 class="day">${fDay(sel + "T12:00:00Z")}</h3><p class="lead">${f === "all" ? "An diesem Tag gibt es keine Trainings." : "An diesem Tag gibt es keine Treffer für diesen Filter."}</p>`)
+      + (f !== "all" ? `<button class="chip" data-trdall="1" style="margin-top:10px">Ganzen Monat zeigen</button>` : "")
+    : (monthList.length ? groupByDay(monthList) : `<div class="empty"><b>Nichts gefunden.</b>${why[f]}</div>`);
+  const legend = TR_KINDS.filter(([k]) => used.has(k)).map(([k, l]) => `<span><span class="trx tr-${k}"></span>${l}</span>`).join("");
+  return `<div class="wrap"><h1 class="display sm">Trainings.</h1>
+    <p class="intro">${all ? "Alle Trainings im Überblick. Tippe auf einen Tag für die Details." : "Deine Trainings, Bewerbungen und offene Plätze auf einen Blick. Tippe auf einen Tag für die Details."}</p>
+    ${me.team_id ? `<button class="cta primary block" data-go="report" style="margin-bottom:14px">Ich kann bei einem Training nicht</button>` : ""}
+    <div class="chips trfilters" role="group" aria-label="Filter">${TR_FILTERS.map(([k, l]) => `<button class="chip" aria-pressed="${f === k}" data-trf="${k}">${l}${k !== "all" ? ` (${count[k]})` : ""}</button>`).join("")}</div>
     <div class="cal-head"><button class="cta small ghost" data-trm="${ymShift(ym, -1)}" aria-label="Voriger Monat">‹</button>
-      <span class="trhead"><b>${month}</b>${notToday ? `<button class="chip" data-trtoday="1" aria-label="Zum heutigen Tag">Heute</button>` : ""}</span>
+      <span class="trhead"><b>${month}</b>${sel !== today ? `<button class="chip" data-trtoday="1" aria-label="Zum heutigen Tag">Heute</button>` : ""}</span>
       <button class="cta small ghost" data-trm="${ymShift(ym, 1)}" aria-label="Nächster Monat">›</button></div>
     <div class="cal trcal">${WD.map(w => `<div class="cal-w">${w}</div>`).join("")}${cells.join("")}</div>
-    <div class="trlegend">${leg("mine", "Dein Training")}${leg("open", "Offen für dich")}${leg("app", "Beworben")}${all || f === "open" ? leg("other", "Andere Teams") : ""}${leg("off", "Fällt aus")}</div>
-    ${dayList.length ? groupByDay(dayList) : `<h3 class="day">${fDay(sel + "T12:00:00Z")}</h3><p class="lead">An diesem Tag gibt es keine Trainings.</p>`}
+    ${legend ? `<div class="trlegend">${legend}</div>` : ""}
+    ${listHtml}
+    ${f === "foryou" && me.pools.length ? watchBlock() : ""}
   </div>`;
 }
 
@@ -3353,9 +3384,9 @@ function render(keepScroll) {
   const tLate = st.tasks ? st.tasks.list.filter(t => t.status !== "erledigt" && tInfo(t).late && (tInfo(t).mine || !t.owner_id)).length : 0;
   const unreadN = (st.notes || []).filter(n => !n.read_at).length;
   const trTabs = trainingTabs(me, appsOpen, showPool);
-  if (st.view === "trainings") st.view = (trTabs.some(([k]) => k === st.trLast) ? st.trLast : trTabs[0]?.[0]) || "notes";
+  // "Trainings" öffnet immer den Kalender; die früheren Unterseiten (start, mine, pool) führen ebenfalls dorthin
+  if (st.view === "trainings" || st.view === "start" || st.view === "mine" || st.view === "pool") st.view = trTabs[0]?.[0] || "notes";
   const inTr = TRN_VIEWS.has(st.view);
-  if (inTr) st.trLast = st.view;
   const links = [...(me.is_staff ? [["heute", "Heute"], ["tasks", "Aufgaben" + (tLate ? ` (${tLate})` : "")], ...(st.boards ? [["boards", "Boards"]] : []), ...(st.api.loadShifts ? [["shifts", "Dienstplan"]] : []), ...(st.events ? [["events", "Events"]] : [])] : []),
     ...(trTabs.length ? [["trainings", "Trainings"]] : []),
     ["notes", "Mitteilungen" + (unreadN ? ` (${unreadN})` : "")], ...(me.is_admin ? [["admin", "Admin"]] : [])];
