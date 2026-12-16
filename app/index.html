@@ -235,6 +235,9 @@
 .pb .trx.tr-off{background:none;color:var(--off)}
 .pb .trx.tr-off b{text-decoration:line-through}
 .pb .trhead{display:flex;align-items:center;gap:8px}
+.pb .trx[data-tro]{cursor:pointer}.pb .trx[data-tro]:hover{filter:brightness(.95)}
+.pb .trsec{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pb .li .cta.small{flex:none;margin-left:4px}
 .pb .trfilters{margin:0 0 12px}
 .pb .trlegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 6px;font-size:13px;color:var(--text)}
 .pb .trlegend>span{display:inline-flex;align-items:center;gap:6px}
@@ -446,6 +449,10 @@ Object.assign(I18N_EN, {
   "Du bist in keinem festen Team – deshalb gibt es hier keine eigenen Trainings.": "You're not in a fixed team, so there are no trainings of your own here.",
   "In diesem Monat gibt es keine offenen Plätze für dich.": "There are no open spots for you this month.",
   "Dir ist kein Pool zugeordnet – deshalb gibt es keine Plätze „für dich“. Ein Admin kann dich einem Pool zuordnen.": "You're not assigned to a pool, so there are no spots \"for you\". An admin can assign you to a pool.",
+  "Austragen": "Mark absent", "Austragen?": "Mark absent?", "Ja, austragen": "Yes, mark absent", "Mit Ersatz austragen": "Mark absent with replacement",
+  "Ausgetragen ✓": "Marked absent ✓", "Ersatz": "Replacement", "Entfernen": "Remove", "+ Spieler hinzufügen": "+ Add player", "Spieler hinzufügen": "Add player",
+  "Wer spielt zusätzlich mit?": "Who joins as an extra player?", "Spieler hinzugefügt ✓": "Player added ✓", "Zurück zum Tag": "Back to the day",
+  "Der Platz wird frei, und Spieler, die dieses Team beobachten, werden benachrichtigt. Die Abmeldung kann im Training wieder zurückgenommen werden.": "The spot becomes free and players watching this team are notified. The absence can be undone in the training.",
   "Dein Team": "Your team", "Du spielst (Ersatz)": "You play (replacement)", "Abgemeldet": "Absent", "Offener Platz": "Open spot", "Andere Trainings": "Other trainings",
   "Deine Trainings, Bewerbungen und offene Plätze auf einen Blick. Tippe auf einen Tag für die Details.": "Your trainings, applications and open spots at a glance. Tap a day for details.",
   "Dein Training": "Your training", "Offen für dich": "Open for you", "Beworben": "Applied", "Fällt aus": "Cancelled", "Andere Teams": "Other teams",
@@ -1271,16 +1278,20 @@ function detailSheet(sid) {
   const i = info(s);
   const nameOf = id => esc(d.player[id]?.name || "Unbekannt") + (d.player[id]?.is_guest ? " (Gast)" : "");
   const absBy = Object.fromEntries(i.absences.map(a => [a.player_id, a]));
+  const adm = canCoach() && !s.cancelled, shownAsg = new Set();   // Admin/Trainer: Aktionen direkt an jeder Zeile
+  const btn = (attr, label, cls = "ghost") => adm ? `<button class="cta small ${cls}" ${attr}>${label}</button>` : "";
   let rows = i.roster.map(p => {
     const a = absBy[p.id], asg = a && i.assignments.find(x => x.absence_id === a.id), you = p.id === me.id;
     const reason = a && d.reasonOf[a.id] ? ` (${esc(d.reasonOf[a.id])})` : "";
-    if (!a) return `<div class="li ${you ? "me" : ""}"><span class="ic">✅</span>${av(p.id)}<span class="n">${esc(p.name)}${you ? " (du)" : ""}</span></div>`;
-    if (asg) return `<div class="li ${you ? "me" : ""}"><span class="ic">🔁</span>${av(asg.player_id)}<span class="n">${nameOf(asg.player_id)}<small>springt ein für ${esc(p.name)}${reason}</small></span></div>`;
-    return `<div class="li ${you ? "me" : ""}"><span class="ic">❌</span>${av(p.id)}<span class="n">${esc(p.name)}${you ? " (du)" : ""}<small>kann nicht${reason}</small></span>${canCoach() && !you ? `<button class="cta small ghost" data-undo="${a.id}">Zurücknehmen</button>` : ""}</div>`;
+    if (!a) return `<div class="li ${you ? "me" : ""}"><span class="ic">✅</span>${av(p.id)}<span class="n">${esc(p.name)}${you ? " (du)" : ""}</span>${you ? "" : btn(`data-trabs="${s.id}|${p.id}"`, "Austragen")}</div>`;
+    if (asg) { shownAsg.add(asg.id); return `<div class="li ${you ? "me" : ""}"><span class="ic">🔁</span>${av(asg.player_id)}<span class="n">${nameOf(asg.player_id)}<small>springt ein für ${esc(p.name)}${reason}</small></span>${btn(`data-unassign="${asg.id}"`, "Entfernen")}</div>`; }
+    return `<div class="li ${you ? "me" : ""}"><span class="ic">❌</span>${av(p.id)}<span class="n">${esc(p.name)}${you ? " (du)" : ""}<small>kann nicht${reason}</small></span>${!you && adm && i.future ? btn(`data-trrepl="${s.id}|${p.id}"`, "Ersatz", "dark") : ""}${canCoach() && !you ? `<button class="cta small ghost" data-undo="${a.id}">Zurücknehmen</button>` : ""}</div>`;
   }).join("");
   const extra = i.assignments.filter(x => !x.absence_id);
-  for (const x of extra)
-    rows += `<div class="li"><span class="ic">➕</span>${av(x.player_id)}<span class="n">${nameOf(x.player_id)}<small>Gast / Zusatzplatz</small></span></div>`;
+  for (const x of extra) {
+    shownAsg.add(x.id);
+    rows += `<div class="li"><span class="ic">➕</span>${av(x.player_id)}<span class="n">${nameOf(x.player_id)}<small>Gast / Zusatzplatz</small></span>${btn(`data-unassign="${x.id}"`, "Entfernen")}</div>`;
+  }
   // Nur Lücken im Kader selbst (Team hat weniger Spieler als Sollstärke) – Abmeldungen stehen schon oben als ❌
   const gap = Math.max(0, i.team.size - i.roster.length - extra.length);
   for (let k = 0; k < gap; k++) rows += `<div class="li"><span class="ic">⚪</span><span class="n" style="color:var(--muted)">Platz frei<small>Team noch nicht vollständig besetzt</small></span></div>`;
@@ -1302,9 +1313,9 @@ function detailSheet(sid) {
   if (mineOpen && st.api.reportAbsence) acts.push(`<button class="cta dark" data-repl-mine="${s.id}">Ich habe schon einen Ersatz</button>`);
   if (i.canUndo) acts.push(`<button class="cta ghost" data-undo="${i.myAbs.id}">Doch dabei – Abmeldung zurücknehmen</button>`);
   if (canCoach() && !s.cancelled && st.api.reportAbsence) acts.push(`<button class="cta ghost" data-repl-admin="${s.id}">Ausfall + Ersatz eintragen</button>`);
-  if (canCoach() && !s.cancelled && st.api.addGuest) acts.push(`<button class="cta ghost" data-guest="${s.id}">Gast hinzufügen</button>`);
-  if (canCoach()) for (const x of i.assignments)
+  if (canCoach()) for (const x of i.assignments.filter(x => !shownAsg.has(x.id)))   // nur, was oben keine eigene Zeile hat
     acts.push(`<button class="cta danger" data-unassign="${x.id}">Zuordnung von ${nameOf(x.player_id)} lösen</button>`);
+  if (st.trFromDay && ((st.trByDay || {})[st.trFromDay] || []).includes(sid)) acts.push(`<button class="cta ghost" data-trday="${st.trFromDay}">Zurück zum Tag</button>`);
 
   let note = "";
   if (i.myAsg) note = `<div class="note blue">Du bist für dieses Training bestätigt.${i.myAsg.absence_id ? "<br><br>" + payBox(i.myAsg.absence_id, nameOf(i.absences.find(a => a.id === i.myAsg.absence_id)?.player_id), s) : ""}${i.future ? (i.canCancelAsg ? ` Absagen kannst du noch bis ${fShort(i.cancelUntil)}, ${fTime(i.cancelUntil)} Uhr.` : " Absagen geht jetzt nur noch über einen Admin.") : ""}</div>`;
@@ -1320,7 +1331,7 @@ function detailSheet(sid) {
     <div class="board"><b>${Math.min(i.confirmed, i.team.size)}<span>/${i.team.size}</span></b>
       <div class="bs">${statusText(i)}<small>${i.pools.map(p => esc(d.poolName[p])).join(", ")}</small></div></div>
     ${note}
-    <h3 class="sec">Teilnehmer</h3><div class="list">${rows || '<div class="li">Noch keine Spieler</div>'}</div>
+    <div class="trsec"><h3 class="sec">Teilnehmer</h3>${adm && st.api.addGuest ? `<button class="cta small dark" data-guest="${s.id}">+ Spieler hinzufügen</button>` : ""}</div><div class="list">${rows || '<div class="li">Noch keine Spieler</div>'}</div>
     ${i.applications.length ? `<h3 class="sec">Bewerber</h3><p class="lead" style="margin:0 0 6px;font-size:14.5px">${i.applications.length} ${plural(i.applications.length, "Person hat", "Personen haben")} Interesse, sortiert nach Zeitpunkt.</p><div class="list">${apps}</div>` : ""}
     <div class="actions">${acts.join("")}<button class="cta ghost" data-close>Schließen</button></div>`);
 }
@@ -1456,12 +1467,17 @@ async function reload() {
 }
 
 document.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || !b.closest(".pb") || !st.me) return;
+  const b = e.target.closest("[data-tro], button"); if (!b || !b.closest(".pb") || !st.me) return;
   const D = b.dataset;
   if (D.coachAdd) { coachAddSheet(D.coachAdd); return; }
   if (D.ttab) { st.teamsTab = D.ttab; render(true); return; }
   if (D.trm) { st.trYm = D.trm; st.trDay = null; render(true); return; }
-  if (D.trd) { st.trDay = D.trd; render(true); return; }
+  if (D.tro) { st.trFromDay = null; return detailSheet(D.tro); }
+  if (D.trd) { st.trDay = D.trd; render(true); return trOpenDay(D.trd); }
+  if (D.trday) { return trOpenDay(D.trday); }
+  if (D.trabs) { const [sid, pid] = D.trabs.split("|"); return trAbsSheet(sid, pid); }
+  if (D.trabsok) { const [sid, pid] = D.trabsok.split("|"); return run(async () => { st.openSid = sid; await st.api.reportAbsence(sid, { player: pid }); toast("Ausgetragen ✓"); }); }
+  if (D.trrepl) { const [sid, pid] = D.trrepl.split("|"); return replSheet(sid, true, pid); }
   if (D.trf) { st.trF = D.trf; st.trDay = null; render(true); return; }
   if (D.trdall) { st.trDay = null; render(true); return; }
   if (D.trtoday) { st.trYm = null; st.trDay = null; render(true); return; }
@@ -2539,16 +2555,16 @@ function guestSheet(sid) {
   const s = st.data.sessions.find(x => x.id === sid), i = info(s);
   const state = { team: s.team_id, query: "", id: null, name: "" };
   st.openSid = null; st.openTid = null; st.openEid = null;
-  openSheet(`<h2>Gast hinzufügen</h2>
+  openSheet(`<h2>Spieler hinzufügen</h2>
     <p class="sub">${esc(i.team.name)}, ${fShort(s.starts_at)}, ${fTime(s.starts_at)} Uhr · ${Math.min(i.confirmed, i.team.size)}/${i.team.size} belegt</p>
-    ${replPickerHtml(state, "Wer kommt als Gast?")}
+    ${replPickerHtml(state, "Wer spielt zusätzlich mit?")}
     <div class="note">Der Gast kommt zusätzlich ins Training, z. B. zum Probetraining. Personen ohne App-Konto werden als „(Gast)“ eingetragen.${i.open ? "" : " Hinweis: Das Training ist bereits voll."}</div>
     <p class="err hidden" id="gs-err"></p>
     <div class="actions"><button class="cta primary" id="gs-save">Hinzufügen</button><button class="cta ghost" data-open="${sid}">Zurück</button></div>`);
   const sh = $("#scrim"); wireReplPicker(sh, state);
   sh.querySelector("#gs-save").onclick = () => {
     if (!state.id && !state.name) return formErr("#gs-err", "Bitte eine Person auswählen oder den Namen eintippen.");
-    run(async () => { st.openSid = sid; await st.api.addGuest(sid, state.id, state.name); toast("Gast hinzugefügt ✓"); });
+    run(async () => { st.openSid = sid; await st.api.addGuest(sid, state.id, state.name); toast("Spieler hinzugefügt ✓"); });
   };
 }
 const SUG_AREAS = ["Hallenbetrieb", "Sauberkeit", "Lager", "Technik", "Events", "Marketing", "Akademie", "Teams", "Sonstiges"];
@@ -3235,7 +3251,7 @@ function wireReplPicker(sh, state) {
 }
 
 // Für einen Termin: Ersatz nachtragen (eigene Abmeldung) oder als Admin Ausfall + Ersatz eintragen
-function replSheet(sid, admin) {
+function replSheet(sid, admin, pre) {
   const s = st.data.sessions.find(x => x.id === sid), i = info(s);
   const roster = st.data.players.filter(p => p.team_id === s.team_id && p.active).sort((a, b) => a.name.localeCompare(b.name, "de"));
   const freeAbs = new Set(i.absences.filter(a => !i.assignments.some(x => x.absence_id === a.id)).map(a => a.player_id));
@@ -3251,6 +3267,7 @@ function replSheet(sid, admin) {
     <p class="err hidden" id="rs-err"></p>
     <div class="actions"><button class="cta primary" id="rs-save">Eintragen</button><button class="cta ghost" data-open="${sid}">Zurück</button></div>`);
   const sh = $("#scrim"); wireReplPicker(sh, state);
+  if (admin && pre && sh.querySelector("#rs-who")) sh.querySelector("#rs-who").value = pre;
   sh.querySelector("#rs-save").onclick = () => {
     const who = admin ? sh.querySelector("#rs-who").value : st.me.id;
     if (!who) return formErr("#rs-err", "Bitte auswählen, wer ausfällt.");
@@ -3340,7 +3357,8 @@ function viewTrainCal() {
   }
   const picked = st.trDay && st.trDay.startsWith(ym) ? st.trDay : null;
   const sel = picked || (today.startsWith(ym) ? today : `${ym}-01`);
-  const entry = i => `<span class="trx tr-${i.kind}" data-notr><b>${fTime(i.s.starts_at)}</b><span class="tn">${esc(i.team.name)}</span></span>`;
+  st.trByDay = Object.fromEntries(Object.entries(byDay).map(([k, L]) => [k, L.map(i => i.s.id)]));
+  const entry = i => `<span class="trx tr-${i.kind}" data-tro="${i.s.id}" data-notr title="${esc(i.team.name)}"><b>${fTime(i.s.starts_at)}</b><span class="tn">${esc(i.team.name)}</span></span>`;
   const cells = [];
   for (let k = 0; k < lead; k++) cells.push('<div class="cal-c off"></div>');
   for (let n = 1; n <= days; n++) {
@@ -3373,6 +3391,29 @@ function viewTrainCal() {
     ${listHtml}
     ${f === "foryou" && me.pools.length ? watchBlock() : ""}
   </div>`;
+}
+
+// Tag im Kalender angetippt: ein Training → direkt dessen Fenster, mehrere → Übersicht des Tages
+function trOpenDay(iso) {
+  const ids = (st.trByDay || {})[iso] || [];
+  if (ids.length === 1) { st.trFromDay = null; return detailSheet(ids[0]); }
+  if (!ids.length) return;
+  st.trFromDay = iso; st.openSid = null; st.openTid = null; st.openEid = null;
+  const list = ids.map(id => st.data.sessions.find(x => x.id === id)).filter(Boolean).map(info);
+  openSheet(`<h2>${fDay(iso + "T12:00:00Z")}.</h2><p class="sub">${list.length} Trainings – tippe auf ein Training für alle Details.</p>
+    ${groupByDay(list).replace(/<h3 class="day">[\s\S]*?<\/h3>/, "")}
+    <div class="actions"><button class="cta ghost" data-close>Schließen</button></div>`);
+}
+// Admin/Trainer: Spieler für ein einzelnes Training austragen (mit oder ohne Ersatz)
+function trAbsSheet(sid, pid) {
+  const s = st.data.sessions.find(x => x.id === sid), i = info(s), nm = esc(st.data.player[pid]?.name || "");
+  openSheet(`<h2>Austragen?</h2>
+    <p class="sub" style="margin-top:10px"><b>${nm}</b> – ${esc(i.team.name)}, ${fShort(s.starts_at)}, ${fTime(s.starts_at)} Uhr</p>
+    <div class="note">Der Platz wird frei, und Spieler, die dieses Team beobachten, werden benachrichtigt. Die Abmeldung kann im Training wieder zurückgenommen werden.</div>
+    <div class="actions"><button class="cta danger" data-trabsok="${sid}|${pid}">Ja, austragen</button>
+      <button class="cta dark" data-trrepl="${sid}|${pid}">Mit Ersatz austragen</button>
+      <button class="cta ghost" data-open="${sid}">Zurück</button></div>`);
+  st.openSid = sid;
 }
 
 function render(keepScroll) {
