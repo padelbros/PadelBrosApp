@@ -138,7 +138,7 @@ insert into suggestions (id, author_id, title, body, area) values
 on conflict do nothing;
 
 -- ---------------------------------------------------------------- tournaments
--- One upcoming event with two tournaments (one full with a waiting list) and one past event.
+-- One upcoming event with self sign-up and two tournaments (one full with a waiting list) and one past event.
 -- The guest page of the first one: http://localhost:8000/turnier/?e=testturnier
 insert into tour_events (id, slug, checkin_code, title, description, starts_at, ends_at, listed, status) values
   ('5eed0000-0000-0000-0000-0000000000f1', 'testturnier', 'testhalle', 'Americano-Abend', 'Startgeld 25 €, bitte vor Ort zahlen.',
@@ -146,34 +146,34 @@ insert into tour_events (id, slug, checkin_code, title, description, starts_at, 
   ('5eed0000-0000-0000-0000-0000000000f2', 'testvorbei', 'testhalle2', 'Herbst-Americano', null,
      (current_date - 20 + time '18:00') at time zone 'Europe/Berlin', (current_date - 20 + time '22:00') at time zone 'Europe/Berlin', false, 'beendet')
 on conflict do nothing;
-insert into tour_tournaments (id, event_id, category, level_min, level_max, mode, max_players, courts, starts_at, sort)
-select v.id::uuid, e.id, v.category, v.lo, v.hi, v.mode, v.n, v.courts, e.starts_at, v.sort
-from (values ('5eed0000-0000-0000-0000-0000000000f3', 'testturnier', 'herren', 3, 4, 'americano', 16, 4, 1),
-             ('5eed0000-0000-0000-0000-0000000000f4', 'testturnier', 'mixed', null, null, 'king', 8, 2, 2),
-             ('5eed0000-0000-0000-0000-0000000000f5', 'testvorbei', 'offen', null, null, 'americano', 24, 6, 1)) v(id, slug, category, lo, hi, mode, n, courts, sort)
+insert into tour_tournaments (id, event_id, category, mode, max_players, courts, starts_at, sort)
+select v.id::uuid, e.id, v.category, v.mode, v.n, v.courts, e.starts_at, v.sort
+from (values ('5eed0000-0000-0000-0000-0000000000f3', 'testturnier', 'herren', 'americano', 16, 4, 1),
+             ('5eed0000-0000-0000-0000-0000000000f4', 'testturnier', 'mixed', 'king', 8, 2, 2),
+             ('5eed0000-0000-0000-0000-0000000000f5', 'testvorbei', 'offen', 'americano', 24, 6, 1)) v(id, slug, category, mode, n, courts, sort)
 join tour_events e on e.slug = v.slug
 on conflict do nothing;
-insert into tour_entries (event_id, tournament_id, start_no, first_name, last_name, level, gender, status, checked_in_at)
-select t.event_id, t.id, v.no, v.f, v.l, v.level, v.g, v.status, case when t.event_id = '5eed0000-0000-0000-0000-0000000000f2' then t.starts_at end
-from (values ('5eed0000-0000-0000-0000-0000000000f3', 1, 'Noah', 'Beispiel', 3.2, 'm', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f3', 2, 'Luis', 'Muster', 3.8, 'm', 'angemeldet'),
-             ('5eed0000-0000-0000-0000-0000000000f3', 3, 'Emil', 'Probe', 4.6, 'm', 'angemeldet'),
-             ('5eed0000-0000-0000-0000-0000000000f4', 4, 'Ida', 'Beispiel', 2.4, 'w', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f4', 5, 'Finn', 'Muster', 2.9, 'm', 'angemeldet'),
-             ('5eed0000-0000-0000-0000-0000000000f4', 6, 'Theo', 'Probe', 3.1, 'm', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f4', 7, 'Karl', 'Test', 2.2, 'm', 'angemeldet'),
-             ('5eed0000-0000-0000-0000-0000000000f4', 8, 'Jan', 'Beispiel', 2.7, 'm', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f4', 9, 'Ben', 'Muster', 2.5, 'm', 'warteliste'),
-             ('5eed0000-0000-0000-0000-0000000000f5', 1, 'Mila', 'Probe', 2.8, 'w', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f5', 2, 'Paul', 'Test', 3.3, 'm', 'angemeldet')) v(t, no, f, l, level, g, status)
+insert into tour_entries (event_id, tournament_id, start_no, first_name, last_name, gender, status, checked_in_at)
+select t.event_id, t.id, v.no, v.f, v.l, v.g, v.status, case when t.event_id = '5eed0000-0000-0000-0000-0000000000f2' then t.starts_at end
+from (values ('5eed0000-0000-0000-0000-0000000000f3', 1, 'Noah', 'Beispiel', 'm', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f3', 2, 'Luis', 'Muster', 'm', 'angemeldet'),
+             ('5eed0000-0000-0000-0000-0000000000f3', 3, 'Emil', 'Probe', 'm', 'angemeldet'),
+             ('5eed0000-0000-0000-0000-0000000000f4', 4, 'Ida', 'Beispiel', 'w', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f4', 5, 'Finn', 'Muster', 'm', 'angemeldet'),
+             ('5eed0000-0000-0000-0000-0000000000f4', 6, 'Theo', 'Probe', 'm', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f4', 7, 'Karl', 'Test', 'm', 'angemeldet'),
+             ('5eed0000-0000-0000-0000-0000000000f4', 8, 'Jan', 'Beispiel', 'm', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f4', 9, 'Ben', 'Muster', 'm', 'warteliste'),
+             ('5eed0000-0000-0000-0000-0000000000f5', 1, 'Mila', 'Probe', 'w', 'angemeldet'), ('5eed0000-0000-0000-0000-0000000000f5', 2, 'Paul', 'Test', 'm', 'angemeldet')) v(t, no, f, l, g, status)
 join tour_tournaments t on t.id = v.t::uuid
 on conflict do nothing;
 
--- An event that is ready to start: 18 people checked in, 6 courts. Seeding again moves it to today.
+-- An event that is ready to start: 18 people (some with first names only) who pick their name by scanning the code, 6 courts. Seeding again moves it to today.
 -- Projector: /turnier/beamer.html?e=testabend   Helper: /turnier/leitung.html#h=5eed0000-0000-4000-8000-0000000000a1 (PIN 1234)
-insert into tour_events (id, slug, checkin_code, title, starts_at, ends_at, listed, status) values
-  ('5eed0000-0000-0000-0000-0000000000f6', 'testabend', 'testhalle3', 'Übungsabend', now() - interval '5 minutes', now() + interval '6 hours', true, 'geplant')
+insert into tour_events (id, slug, checkin_code, title, starts_at, ends_at, signup_open, listed, status) values
+  ('5eed0000-0000-0000-0000-0000000000f6', 'testabend', 'testhalle3', 'Übungsabend', now() - interval '5 minutes', now() + interval '6 hours', false, true, 'geplant')
 on conflict (id) do update set starts_at = excluded.starts_at, ends_at = excluded.ends_at, status = 'geplant';
 insert into tour_tournaments (id, event_id, category, mode, max_players, courts, starts_at, sort) values
   ('5eed0000-0000-0000-0000-0000000000f7', '5eed0000-0000-0000-0000-0000000000f6', 'offen', 'americano', 24, 6, now() - interval '5 minutes', 1)
 on conflict (id) do update set starts_at = excluded.starts_at;
-insert into tour_entries (event_id, tournament_id, start_no, first_name, last_name, level, status, checked_in_at)
-select '5eed0000-0000-0000-0000-0000000000f6', '5eed0000-0000-0000-0000-0000000000f7', i, n, (array['Beispiel', 'Muster', 'Probe', 'Test'])[1 + i % 4], 2 + (i % 5) * 0.4, 'angemeldet', now()
+insert into tour_entries (event_id, tournament_id, start_no, first_name, last_name, status)
+select '5eed0000-0000-0000-0000-0000000000f6', '5eed0000-0000-0000-0000-0000000000f7', i, n, case when i % 3 = 0 then (array['Beispiel', 'Muster', 'Probe', 'Test'])[1 + i % 4] else '' end, 'angemeldet'
 from unnest(array['Anna', 'Ben', 'Clara', 'David', 'Emma', 'Finn', 'Greta', 'Hannes', 'Ida', 'Jonas', 'Klara', 'Leon', 'Mia', 'Noah', 'Olivia', 'Paul', 'Rosa', 'Simon']) with ordinality x(n, i)
 on conflict do nothing;
 insert into tour_helpers (id, event_id, name, token, pin) values

@@ -94,6 +94,34 @@ for (let T = 3; T <= 100; T++) for (const opp of [3, 4, 5, 6]) {
 ok(JSON.stringify([12, 24, 36].map(E.leagueCut)) === '[{"direct":4,"playoff":8,"size":16},{"direct":8,"playoff":16,"size":32},{"direct":8,"playoff":16,"size":32}]', "36 Teams: 8 direkt, 9 bis 24 in die Playoffs");
 { const g = E.groups(Array.from({ length: 32 }, (_, i) => [i, i + 90]), Array.from({ length: 32 }, (_, i) => i + 1), 4, 6); ok(g.matches.length === 48 && rest(g.matches, 6) === 0, "32 Teams: 48 Gruppenspiele, niemand spielt zweimal hintereinander"); }
 
+// ---------------------------------------------------------------- Gold, Silber, Bronze: nach den Gruppen spielen alle weiter
+for (let T = 4; T <= 100; T++) for (const n of [2, 3]) {
+  const S = E.cupSizes(T, n), what = `${T} Teams, ${n} Runden (${S.join("/")})`; if (T < 2 * n) { ok(S.length === 1 && S[0] === T, `${what}: zu wenige Teams`); continue; }
+  ok(S.length === n && S.reduce((x, y) => x + y) === T && S.every((v, i) => v >= 2 && (!i || v <= S[i - 1])), `${what}: Größen`);
+  const teams = Array.from({ length: T }, (_, i) => [2 * i + 1, 2 * i + 2]), g = E.groups(teams, teams.map((_, i) => i + 1), 4, 3), ms = g.matches.map(m => ({ ...score(m), ph: 1 })), ph = { no: 1, mode: "gruppen_ko", set: { adv: 2, cups: n }, teams, seed: 3 };
+  const q = E.qualified(E.groupTables(ph, ms), 2), order = [...q.in, ...q.out].map(x => x.team), list = E.cups(teams, order, n, { third: true }), res = play(list).ms.map(m => ({ ...m, ph: 1 }));
+  ok(list.every((m, i) => m.p === i) && new Set(list.map(m => m.k)).size === list.length && !list.some(m => ms.some(z => z.k.toLowerCase() === m.k.toLowerCase())), `${what}: Reihenfolge und Schlüssel`);
+  ok(res.every(m => m.s !== "wartet") && list.at(-1).g === 1 && list.at(-1).kr === 2, `${what}: läuft durch, das Gold-Finale kommt zuletzt`);
+  const played = new Set(res.filter(m => m.s === "fertig").flatMap(m => [m.ta, m.tb])); ok(played.size === T, `${what}: jedes Team spielt nach den Gruppen noch mindestens einmal`);
+  const gold = new Set(res.filter(m => m.g === 1).flatMap(m => [m.ta, m.tb]).filter(Boolean)); ok(gold.size === S[0] && order.slice(0, S[0]).every(t => gold.has(t)), `${what}: die Besten spielen Gold`);
+  const st = E.standing([ph], [...ms, ...res], []); ok(st.length === T && st.every(r => r.rank) && st.slice(0, S[0]).every(r => gold.has(r.team)) && st.filter(r => r.rank === 1).length === 1 && st.filter(r => r.rank === S[0] + 1).length === 1, `${what}: Plätze zählen durch, Silber beginnt auf Platz ${S[0] + 1}`);
+  const e = E.estimate({ mode: "gruppen_ko", teams: T, players: 2 * T, courts: 3, adv: 2, cups: n, third: true, set: { type: "time", minutes: 15 } }); ok(e.matches === ms.length + res.filter(m => m.s === "fertig").length, `${what}: Zahl der Spiele geschätzt (${e.matches})`);
+}
+ok(E.cupSizes(12, 3).join() === "4,4,4" && E.cupSizes(16, 2).join() === "8,8" && E.cupSizes(16, 3).join() === "8,4,4", "Größen: 12 Teams 4/4/4, 16 Teams 8/8 oder 8/4/4");
+
+// ---------------------------------------------------------------- Gruppen von Hand und jede Gruppe auf ihrem Feld
+for (const [T, G, courts] of [[12, 3, 3], [13, 3, 3], [16, 4, 2], [24, 6, 6], [18, 3, 6], [8, 2, 2]]) {
+  const teams = Array.from({ length: T }, (_, i) => [2 * i + 1, 2 * i + 2]), list = Array.from({ length: G }, () => []); for (let i = 0; i < T; i++) list[(i * 7) % G].push(i + 1);
+  const own = list.map((_, g) => Array.from({ length: courts }, (_, i) => i).filter(i => courts >= G ? Math.floor(i * G / courts) === g : i === g % courts)), r = E.groups(teams, null, 4, courts, { list, own }), what = `${T} Teams, ${G} Gruppen, ${courts} Felder`;
+  ok(r.groups === list && r.matches.every(m => list[m.g - 1].includes(m.ta) && list[m.g - 1].includes(m.tb)) && r.matches.length === list.reduce((s, x) => s + x.length * (x.length - 1) / 2, 0), `${what}: Einteilung von Hand bleibt`);
+  ok(r.matches.every((m, i) => m.p === i && !("on" in m)) && new Set(r.matches.slice(0, courts).map(m => m.g)).size === Math.min(G, courts), `${what}: zu Beginn spielt auf jedem Feld eine andere Gruppe`);
+}
+
+// ---------------------------------------------------------------- One Point Challenge: KO, ein Punkt pro Spiel, auch einzeln
+for (const T of [2, 5, 16, 33, 200]) { const alone = Array.from({ length: T }, (_, i) => [i + 1]), r = play(E.bracket(alone, alone.map((_, i) => i + 1), { third: true })).ms.map(m => ({ ...m, ph: 1 })), st = E.standing([{ no: 1, mode: "onepoint", set: {}, teams: alone, seed: 1 }], r, []);
+  ok(st.length === T && st[0].rank === 1 && st.every(x => x.nos.length === 1 && x.rank), `One Point, ${T} einzeln: alle platziert`); }
+{ const S = { type: "race", points: 1 }, C = E.checkScore; ok(E.isPoint(S) && C(S, 1, 0, null, true) && C(S, 0, 1, null, true) && !C(S, 1, 1, null, true) && !C(S, 0, 0, null, true) && !C(S, 2, 0, null, true) && E.minutesPerMatch(S) < 5, "One Point: nur 1:0 oder 0:1"); }
+
 // ---------------------------------------------------------------- Rangliste, Tabelle, Ergebnis, Namen
 { const m = (a, b, x, y) => ({ a: [a, 90 + a], b: [b, 90 + b], ta: a, tb: b, x, y, s: "fertig" });
   const t = E.table([1, 2, 3], [m(1, 2, 11, 10), m(2, 3, 21, 0), m(3, 1, 5, 16)], 1); ok(t[0].team === 1 && t[1].team === 2, "Tabelle nach Siegen");

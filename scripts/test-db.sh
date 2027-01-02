@@ -61,7 +61,7 @@ case "${1:-}" in
   migrate) migrate ;;
   seed) seed ;;
   reset) reset ;;
-  test) for f in supabase/test/tournaments_test.sql supabase/test/tournaments_play_test.sql; do "${PSQL[@]}" -At -f "$f"; done ;;
+  test) for f in supabase/test/tournaments*_test.sql; do "${PSQL[@]}" -At -f "$f"; done ;;
   psql) exec psql "$TEST_DB_URL" -X ;;
   *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
