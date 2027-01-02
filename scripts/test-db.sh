@@ -4,6 +4,7 @@
 #   scripts/test-db.sh migrate   apply migrations that haven't run on the test DB yet (+ test overrides)
 #   scripts/test-db.sh seed      add the fake test data (safe to run again)
 #   scripts/test-db.sh reset     DELETE ALL DATA in the test DB, then seed again (structure stays)
+#   scripts/test-db.sh test      check the tournament rules (rolled back, leaves no data behind)
 #   scripts/test-db.sh psql      open a SQL shell on the test DB
 #
 # Refuses to run against the live project.
@@ -60,6 +61,7 @@ case "${1:-}" in
   migrate) migrate ;;
   seed) seed ;;
   reset) reset ;;
+  test) for f in supabase/test/tournaments_test.sql supabase/test/tournaments_play_test.sql; do "${PSQL[@]}" -At -f "$f"; done ;;
   psql) exec psql "$TEST_DB_URL" -X ;;
-  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

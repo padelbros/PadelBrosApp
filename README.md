@@ -1,6 +1,6 @@
 # PadelBros App
 
-Internal app for PadelBros (teams, replacement pool, tasks, events, shift schedule, chat, push notifications).
+Internal app for PadelBros (teams, replacement pool, tasks, events, tournaments, shift schedule, chat, push notifications).
 
 **New here? Read [HISTORY.md](HISTORY.md) first** – background, how it was built before, and the rules for working on it.
 Live at **https://app.padel-bros.de**.
@@ -11,6 +11,8 @@ Live at **https://app.padel-bros.de**.
 |---|---|---|
 | Frontend | `app/` | Static PWA, no build step. Almost everything is in `app/index.html` (HTML + CSS + JS). Hosted on **Netlify**. |
 | Config | `app/config.js` | Supabase URL + **anon** key (public by design, protected by Row Level Security). |
+| Tournaments (staff) | `app/tournaments.js` | The tab "Turniere". Own file, loaded by `index.html`. Running a tournament: `app/tour/` (copies from `turnier/`). QR codes: `app/vendor/qrcode.js` (MIT). |
+| Tournaments (guests) | `turnier/` | Public pages without login: sign-up, live view, projector, helper link. **Separate Netlify site** with its own address, see [Turniere](#turniere). |
 | Offline / install | `app/sw.js`, `app/pwa.js`, `app/manifest.webmanifest` | Service worker (caches the app shell only), install banner, push display. |
 | Database | Supabase project `nweoqhozcbrkihktqyqc` | Tables, RLS policies, RPC functions, triggers, `pg_cron` jobs. |
 | DB changes | `supabase/migrations/` | SQL files, one per change, applied in filename order. |
@@ -52,11 +54,12 @@ A second, free Supabase project with the same structure as live and **fake data 
 | File | What |
 |---|---|
 | `.env.test` | Test project URL, anon key, DB connection string, your email. **Never committed.** Template: `.env.test.example` |
-| `scripts/test-db.sh` | `migrate` (run new migrations on the test DB), `seed` (load fake data), `reset` (wipe data + seed), `psql` (SQL shell). Refuses to run against live. |
+| `scripts/test-db.sh` | `migrate` (run new migrations on the test DB), `seed` (load fake data), `reset` (wipe data + seed), `test` (check the tournament rules), `psql` (SQL shell). Refuses to run against live. |
 | `supabase/test/seed.sql` | The fake data: 3 teams, 16 people, sessions, an absence with an applicant, tasks, an event, two months of shifts (some open). Your email from `.env.test` becomes super admin, planner and staff. |
+| `supabase/test/tournaments_test.sql`, `tournaments_play_test.sql` | Rules of the tournament feature: what guests may do, waiting list, name lists, check-in, scores, knockout, helper link. Rolled back at the end. |
 | `supabase/test/overrides.sql` | Test-only fixes applied after migrations (push trigger points at the test project, not live). |
 | `scripts/test-login.sh` | Login without email: `scripts/test-login.sh` (you) or `scripts/test-login.sh lena` (any test person). Prints a code and a link. Needs `TEST_SUPABASE_SECRET_KEY` in `.env.test`. |
-| `scripts/dev-server.py` | Serves `app/` locally. Default: test DB on :8000. `--live`: live DB on :8001. Doesn't modify `app/`. |
+| `scripts/dev-server.py` | Serves `app/` locally and the guest page at `/turnier/`. Default: test DB on :8000. `--live`: live DB on :8001. Doesn't modify `app/`. |
 
 **One-time setup**
 1. Create a free project on supabase.com, copy `.env.test.example` to `.env.test` and fill it in.
@@ -66,6 +69,59 @@ A second, free Supabase project with the same structure as live and **fake data 
 **New migration?** Run `scripts/test-db.sh migrate` first and try it in the app on :8000. Only then open the pull request.
 
 Push notifications are switched off in test mode (`send-push` isn't deployed to the test project).
+
+## Turniere
+
+Sign-up by link or QR code, waiting list, name lists for companies, check-in, draws, scores, rankings, knockout,
+projector view, finals for big tournament days, winners' image and statistics.
+Formats: Americano, Mexicano, King of the Court, groups + knockout, knockout, Champions League format, round robin.
+
+| Who | Where | Can do |
+|---|---|---|
+| Managers, admins | App → Turniere | Everything: create, edit, copy, delete, templates, name lists, courts, sponsor logo, helper access |
+| Staff | App → Turniere | Run a tournament (start, scores, next round), see participants, check in, mark as paid |
+| Helpers without the app | `turnier/leitung.html#h=…` + PIN | Run this one tournament. No contact details, ends one day after the event |
+| Guests | Guest page (`turnier/`) | Sign up, change or cancel their own entry, check in, see their court, report and confirm scores |
+| Projector | `turnier/beamer.html?e=…` | Shows sign-up code, courts, ranking, bracket and winners by itself. Move the mouse for settings |
+
+| File | What |
+|---|---|
+| `turnier/engine.js` | Draws and rankings, pure calculation without page or database |
+| `turnier/views.js` | Courts, tables, bracket and score entry, used by phone, projector and staff |
+| `turnier/live.js` | Running a tournament (start, rounds, scores, clock, final) for the app and the helper link |
+| `app/tour/` | **Copy** of these three files for the app. Never edit here: change `turnier/`, then run `scripts/sync-tour.sh` |
+| `scripts/test-tournaments.mjs` | Tests the draws for 8 to 200 players in every format and checks that the copies match. Needs only Node |
+
+**How scores count:** a player reports, the other team confirms. Without an answer it counts after 2 minutes. If both
+teams report something different, the match is marked and staff decide. Staff can correct a score until the next
+knockout match has one.
+
+**Rules to keep**
+- Tournament guests are never rows in `players`, and they have no login. A login would let them register in the app.
+- Guests have no rights on any table. They can call exactly the functions listed at the end of
+  `supabase/migrations/20261230150000_tournaments_play.sql`. The ones for running a tournament also need a helper key.
+- New database functions are callable by everyone by default. Every new `tour_` function needs its own
+  `revoke` / `grant`. `scripts/test-db.sh test` fails if a guest can call too much.
+- Phones and the projector only get first name and first letter of the last name, never levels or contact details.
+- Contact details are deleted 30 days after the event, names after 2 years (`tour_cleanup()`, runs every night).
+
+**One-time setup of the guest page** (after the first merge)
+1. Netlify → Add new project → Import from GitHub → this repository.
+2. Base directory: `turnier`. Build command: empty. Publish directory: `turnier`. Deploy.
+3. Put the new address into `app/config.js` as `tournamentUrl` (no slash at the end). Until then the app shows no links or QR codes.
+4. Fill in `privacyUrl` and `imprintUrl` in `turnier/config.js` before sending the first public link.
+5. Once a real evening went well: move the domain padelbros-tournament.de from the old tool to this site and change `tournamentUrl`.
+   Links and codes sent before that contain the old address, so do this between two tournaments.
+
+**Try it locally:** `scripts/test-db.sh migrate && scripts/test-db.sh seed`, then `python3 scripts/dev-server.py`.
+The seed data contains an event that is ready to start ("Übungsabend", under "Läuft gerade").
+
+| Page | Address |
+|---|---|
+| App | http://localhost:8000 |
+| Guest page | http://localhost:8000/turnier/?e=testturnier |
+| Projector | http://localhost:8000/turnier/beamer.html?e=testabend |
+| Helper link, PIN 1234 | http://localhost:8000/turnier/leitung.html#h=5eed0000-0000-4000-8000-0000000000a1 |
 
 ## Edge Function
 

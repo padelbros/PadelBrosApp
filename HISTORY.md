@@ -22,6 +22,9 @@ Main features:
 - **Team watching:** get notified when a spot opens in a team you follow
 - **Tasks & boards** (Notion-style): tasks, checklists, comments, history, recurring/daily tasks
 - **Events** with their own task board, staff assignment and comments
+- **Tournaments (Turniere):** staff create tournaments and send a sign-up link or QR code; guests sign up on a
+  separate page without login; waiting list, name lists for companies, check-in; seven formats with draws, live scores
+  from the players' phones, projector view, helper link with PIN, finals for big days, templates and statistics
 - **Shift schedule (Dienstplan)** for staff: weekly/monthly planning, confirming shifts,
   sick reports, open-shift alerts, reminders 7 days / 24 h / 2 h before a shift, calendar export (.ics)
 - **Notifications** in the app and as **push messages** on the phone
@@ -90,7 +93,7 @@ the schema was exported (see below).
 ## 4. What changed: the move to GitHub (22 Nov 2026)
 
 1. **Git repository** created and pushed to **github.com/padelbros/PadelBrosApp** (public).
-2. **Folder structure:** `app/` (website), `supabase/migrations/` (SQL), `supabase/functions/`
+2. **Folder structure:** `app/` (website), `turnier/` (guest page for tournaments, since 28 Dec 2026), `supabase/migrations/` (SQL), `supabase/functions/`
    (Edge Functions), `.github/workflows/` (automation).
 3. **Netlify connected to GitHub:** every merge into `main` is published automatically to
    app.padel-bros.de. Branches and pull requests get **preview links**. `netlify.toml` publishes
@@ -153,6 +156,14 @@ new SQL and deploys `send-push` if it changed.
 - Make scripts safe to run twice (`if not exists`, `create or replace`).
 - For a security check, keep RLS enabled on new tables and add policies.
 
+### Changing tournaments (`app/tournaments.js`, `turnier/`)
+- `turnier/` is a public page and a separate Netlify site. It must not load anything from `app/`.
+- Texts there are written as `t("Deutsch", "English")`, always both. In `app/tournaments.js` the English texts are in the `en` table at the end.
+- `engine.js`, `views.js` and `live.js` are edited in `turnier/` only. `scripts/sync-tour.sh` copies them to `app/tour/` and runs the tests.
+- Messages and log entries come from the database in German. Their English texts are in `live.js` (`ERR`, `LOG`) and in `turnier/index.html` (`ERR`).
+- `parseLine` exists in both places (two separate sites). Change both.
+- Read "Turniere → Rules to keep" in the README before touching the database part.
+
 ### Changing push notifications (`supabase/functions/send-push/`)
 - Don't put names, free text or health data into push titles or bodies (see the comments in the file).
 - `verify_jwt = true` in `supabase/config.toml` must stay as it is. The database calls the
@@ -174,7 +185,9 @@ new SQL and deploys `send-push` if it changed.
 - [ ] Check the Supabase GitHub integration (“Supabase Preview” check) and keep
       “Deploy to production” switched off there, because GitHub Actions does this job
 - [ ] Add the `storage` setup (avatar bucket + policies) as a migration file
-- [ ] Longer term: split `index.html` into separate files
+- [ ] Longer term: split `index.html` into separate files (`tournaments.js` is the first one)
+- [ ] Tournaments: run one real evening with the new version, then move padelbros-tournament.de to the `turnier/` site and switch off the old tool
+- [ ] Tournaments: fill in `privacyUrl` and `imprintUrl` in `turnier/config.js`
 
 ---
 
@@ -184,6 +197,8 @@ Add a line here for every notable change (newest first).
 
 | Date | Change |
 |---|---|
+| 2026-12-30 | Tournaments, match play: draws, scores by players and staff, rankings, knockout, projector page, helper link, final block, fixed teams, templates, sponsor logo, statistics (`turnier/engine.js`, `views.js`, `live.js`, `beamer.html`, `leitung.html`; migration `20261230150000`); service worker `pb-app-v31` |
+| 2026-12-28 | Tournaments, stage 1: new tab "Turniere" (`app/tournaments.js`), public guest page (`turnier/`, separate Netlify site), tables and functions `tour_…`, rule tests (`scripts/test-db.sh test`); service worker `pb-app-v30` |
 | 2026-11-27 | Availability: workers mark open shifts they can work in a month calendar (Dienstplan → Meine Verfügbarkeit); new table `shift_availability`; service worker `pb-app-v24` |
 | 2026-11-27 | Test environment: second Supabase project, `scripts/test-db.sh`, fake seed data, `scripts/dev-server.py` (localhost uses the test DB by default) |
 | 2026-11-22 | Moved to GitHub; Netlify and Supabase deploys automated; database baseline exported; this file added |

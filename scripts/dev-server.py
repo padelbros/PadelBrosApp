@@ -8,6 +8,9 @@ Test mode serves app/ unchanged except for two things, both only on your compute
   * config.js is replaced by one that points at the test project from .env.test
   * index.html gets a red "TEST-DATENBANK" badge so you always know where you are
 Nothing in app/ is modified.
+
+The guest page for tournaments (folder turnier/) is served at /turnier/ on the same port,
+with the same test database. On live it is a separate Netlify site with its own address.
 """
 import argparse
 import http.server
@@ -18,6 +21,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
+GUEST = ROOT / "turnier"
 LIVE_REF = "nweoqhozcbrkihktqyqc"
 BADGE = ('<div style="position:fixed;left:8px;bottom:8px;z-index:99999;pointer-events:none;'
          'background:#b3261e;color:#fff;font:600 11px/1 system-ui,sans-serif;letter-spacing:.06em;'
@@ -33,10 +37,20 @@ def read_env(path):
     return env
 
 
-def make_handler(test_config):
+def make_handler(test_config, guest_config=None):
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=str(APP), **kw)
+
+        def translate_path(self, path):  # /turnier/… comes from turnier/, everything else from app/
+            clean = path.split("?")[0].split("#")[0]
+            if clean == "/turnier" or clean.startswith("/turnier/"):
+                self.directory = str(GUEST)
+                try:
+                    return super().translate_path(clean[len("/turnier"):] or "/")
+                finally:
+                    self.directory = str(APP)
+            return super().translate_path(path)
 
         def end_headers(self):
             self.send_header("Cache-Control", "no-store")  # always the current files while developing
@@ -52,6 +66,15 @@ def make_handler(test_config):
 
         def do_GET(self):
             path = self.path.split("?")[0]
+            if path == "/turnier":
+                self.send_response(302)
+                self.send_header("Location", "/turnier/" + self.path[len(path):])
+                return self.end_headers()
+            if guest_config and path == "/turnier/config.js":
+                return self._send(guest_config, "application/javascript; charset=utf-8")
+            if test_config and path in ("/turnier/", "/turnier/index.html"):
+                html = (GUEST / "index.html").read_text(encoding="utf-8")
+                return self._send(html.replace("<body>", "<body>" + BADGE, 1), "text/html; charset=utf-8")
             if test_config and path == "/config.js":
                 return self._send(test_config, "application/javascript; charset=utf-8")
             if test_config and path in ("/", "/index.html"):
@@ -69,7 +92,7 @@ def main():
     args = ap.parse_args()
 
     if args.live:
-        port, test_config = args.port or 8001, None
+        port, test_config, guest_config = args.port or 8001, None, None
         print("⚠️  LIVE database – everything you click affects real people.")
     else:
         env_file = ROOT / ".env.test"
@@ -84,11 +107,15 @@ def main():
         port = args.port or 8000
         # push off: the send-push function isn't deployed to the test project
         test_config = "window.PB_CONFIG = " + json.dumps(
-            {"push": False, "supabaseUrl": url, "supabaseAnonKey": key}, indent=2) + ";\n"
+            {"push": False, "supabaseUrl": url, "supabaseAnonKey": key,
+             "tournamentUrl": f"http://localhost:{port}/turnier"}, indent=2) + ";\n"
+        guest_config = "window.TOUR_CONFIG = " + json.dumps(
+            {"supabaseUrl": url, "supabaseAnonKey": key, "privacyUrl": "", "imprintUrl": ""}, indent=2) + ";\n"
         print(f"Test database: {url}")
 
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), make_handler(test_config))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), make_handler(test_config, guest_config))
     print(f"Serving app/ at http://localhost:{port}  (Ctrl+C to stop)")
+    print(f"Guest page for tournaments: http://localhost:{port}/turnier/")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
