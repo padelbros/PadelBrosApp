@@ -123,6 +123,7 @@ const benchText = (D, x) => { const B = bench(x); return B.length ? `<p class="t
 /* ------------------------------------------------------------ Rangliste */
 const seen = x => { const on = new Set(x.all.flatMap(m => [...(m.a || []), ...(m.b || [])])); return x.players.filter(p => p.in || on.has(p.no)); };   // wer nie da war, steht nicht in der Liste
 const rankCtx = x => ({ mode: x.ph.mode, fixed: !!x.ph.set?.fixed, players: seen(x), teams: x.ph.teams, matches: x.ms, seed: x.ph.seed });
+const byGames = s => s?.type === "time" && s.unit === "games";      // Auf Zeit, gezählt werden Spiele wie im normalen Padel (3:4)
 function rankRows(D, x) {                                    // einheitliche Zeilen für Rangliste, auch über mehrere Phasen
   return E.standing(x.phases || [], x.all, seen(x)).map(r => ({ ...r, label: D.team(r.nos) }));
 }
@@ -131,7 +132,7 @@ function cupWinners(D, x) { return cups(x).flatMap(c => { const f = x.ms.find(m 
 function rankTable(D, x, o = {}) {
   if (!x.ph) return "";
   const king = x.ph.mode === "king", rows = E.isRound(x.ph.mode) ? E.ranking(rankCtx(x)).map(s => ({ rank: s.rank, nos: x.ph.set?.fixed ? x.ph.teams[s.team - 1] : [s.no], games: s.games, wins: s.wins, avg: s.avg, court: s.court })) : rankRows(D, x);
-  const L = o.slice ? rows.slice(...o.slice) : rows, sets = x.ph.set?.score?.type === "sets";
+  const L = o.slice ? rows.slice(...o.slice) : rows, sets = x.ph.set?.score?.type === "sets" || byGames(x.ph.set?.score);
   return `<table class="tv-t"><thead><tr><th></th><th>${rows[0]?.nos?.length > 1 ? "Team" : t("Name", "Name")}</th>${king ? `<th>${t("Feld", "Court")}</th>` : ""}<th>${t("Spiele", "Played")}</th><th>${t("Siege", "Wins")}</th><th>${sets ? t("Ø Spiele", "Ø games") : t("Ø Punkte", "Ø points")}</th></tr></thead><tbody>${L.map(r => `<tr class="${o.me && r.nos.some(n => o.me.includes(n)) ? "me" : ""}${r.rank ? "" : " off"}"><td>${r.rank ?? "–"}</td><td class="k">${esc(D.team(r.nos))}</td>${king ? `<td>${r.court ?? "–"}</td>` : ""}<td>${r.games}</td><td>${r.wins}</td><td>${r.games ? num(r.avg, 1) : "–"}</td></tr>`).join("")}</tbody></table>`;
 }
 function tableHtml(D, x, rows, cut, me, start = 0) {
@@ -170,8 +171,9 @@ function pad(D, x, m) {
     if (sets) return `<div class="tv-pad"><p class="hint">${sc.sets === 3 ? t("Zwei Gewinnsätze. Steht es 1:1, zählt ein Tiebreak bis 10 als dritter Satz.", "Best of three. At 1 all, a tie-break to 10 is the third set.") : t(`Ein Satz bis ${sc.games || 6}.`, `One set to ${sc.games || 6}.`)}</p>
       <div class="set" style="--n:${P.st.length}"><i></i>${P.st.map((_, i) => `<small>${P.st.length > 1 ? `${t("Satz", "Set")} ${i + 1}` : t("Spiele", "Games")}</small>`).join("")}${[A, B].map((l, j) => `<span>${l}</span>${P.st.map((q, i) => `<input inputmode="numeric" maxlength="2" data-set="${i}-${j}" tabindex="${i + 1}" aria-label="${t("Satz", "Set")} ${i + 1}, ${l}" value="${q[j]}">`).join("")}`).join("")}</div></div>`;
     if (point) return `<div class="tv-pad"><p class="hint">${t("Ein Punkt entscheidet. Wer hat ihn gemacht?", "One point decides. Who won it?")}</p><div class="sides">${[["a", A, P.x === 1], ["b", B, P.y === 1]].map(([s, l, w]) => `<button type="button" class="sd" data-win="${s}" aria-pressed="${w}"><span>${l}</span>${w ? `<b style="font-size:26px">${t("Punkt ✓", "Point ✓")}</b>` : ""}</button>`).join("")}</div></div>`;
-    const max = sc.type === "time" ? 30 : n, v = P.side === "a" ? P.x : P.y;
-    const hint = sc.type === "sum" ? t(`Tippe die Punkte von einem Team an. Zusammen sind es ${n}.`, `Tap one team's points. Both add up to ${n}.`) : sc.type === "race" ? t(`Gespielt wird bis ${n}. Tippe die Punkte des Verlierers an.`, `First to ${n}. Tap the loser's points.`) : t("Tippe für beide Teams die Punkte an.", "Tap the points for both teams.");
+    const max = byGames(sc) ? 12 : sc.type === "time" ? 30 : n, v = P.side === "a" ? P.x : P.y;
+    const hint = sc.type === "sum" ? t(`Tippe die Punkte von einem Team an. Zusammen sind es ${n}.`, `Tap one team's points. Both add up to ${n}.`) : sc.type === "race" ? t(`Gespielt wird bis ${n}. Tippe die Punkte des Verlierers an.`, `First to ${n}. Tap the loser's points.`) : byGames(sc) ? t("Tippe für beide Teams die gewonnenen Spiele an, zum Beispiel 4:3.", "Tap the games won by each team, for example 4:3.")
+      : sc.unit === "points" ? t("Tippe für beide Teams die Punkte an.", "Tap the points for both teams.") : t("Tippe für beide Teams das Ergebnis an, Punkte oder Spiele.", "Tap the score for both teams, points or games.");
     const half = sc.type === "sum" && nd && n % 2 === 0 && P.x + P.y >= n && (P.x === n / 2 || P.y === n / 2) && Math.max(P.x, P.y) <= n / 2 + 1;
     return `<div class="tv-pad"><div class="sides">${[["a", A, P.x], ["b", B, P.y]].map(([s, l, z]) => `<button type="button" class="sd" data-pad="${s}" aria-pressed="${P.side === s}"><span>${l}</span><b>${z ?? "–"}</b></button>`).join("")}</div>
       ${half ? `<p class="hint">${t("Unentschieden geht hier nicht. Wer hat den Entscheidungspunkt gewonnen?", "No draws here. Who won the deciding point?")}</p><div class="keys" style="grid-template-columns:1fr 1fr"><button type="button" data-golden="a" aria-pressed="${P.x > P.y}">${A}</button><button type="button" data-golden="b" aria-pressed="${P.y > P.x}">${B}</button></div>` : ""}
