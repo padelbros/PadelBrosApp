@@ -421,6 +421,7 @@
 <div class="toast" id="pb-toast" role="status" aria-live="polite"></div></div>
 
 <script src="config.js"></script>
+<script src="tournaments.js"></script>
 <script>
 (function () {
 "use strict";
@@ -459,6 +460,7 @@ Object.assign(I18N_EN, {
   "An diesem Tag gibt es keine Trainings.": "There are no trainings on this day.",
   "Voriger Monat": "Previous month", "Nächster Monat": "Next month",
 });
+if (window.PBTournaments) Object.assign(I18N_EN, { ...window.PBTournaments.en, ...I18N_EN });   // Turniere: eigene Datei tournaments.js
 const LANG = (() => {
   try { const v = localStorage.getItem("pb-lang"); if (v === "de" || v === "en") return v; } catch (e) {}
   return /^de\b/i.test(navigator.language || "de") ? "de" : "en";
@@ -1469,6 +1471,7 @@ async function reload() {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-tro], button"); if (!b || !b.closest(".pb") || !st.me) return;
   const D = b.dataset;
+  if (tour?.click(D, b)) return;
   if (D.coachAdd) { coachAddSheet(D.coachAdd); return; }
   if (D.ttab) { st.teamsTab = D.ttab; render(true); return; }
   if (D.trm) { st.trYm = D.trm; st.trDay = null; render(true); return; }
@@ -3428,10 +3431,10 @@ function render(keepScroll) {
   // "Trainings" öffnet immer den Kalender; die früheren Unterseiten (start, mine, pool) führen ebenfalls dorthin
   if (st.view === "trainings" || st.view === "start" || st.view === "mine" || st.view === "pool") st.view = trTabs[0]?.[0] || "notes";
   const inTr = TRN_VIEWS.has(st.view);
-  const links = [...(me.is_staff ? [["heute", "Heute"], ["tasks", "Aufgaben" + (tLate ? ` (${tLate})` : "")], ...(st.boards ? [["boards", "Boards"]] : []), ...(st.api.loadShifts ? [["shifts", "Dienstplan"]] : []), ...(st.events ? [["events", "Events"]] : [])] : []),
+  const links = [...(me.is_staff ? [["heute", "Heute"], ["tasks", "Aufgaben" + (tLate ? ` (${tLate})` : "")], ...(st.boards ? [["boards", "Boards"]] : []), ...(st.api.loadShifts ? [["shifts", "Dienstplan"]] : []), ...(st.events ? [["events", "Events"]] : []), ...(tour ? [["turniere", "Turniere"]] : [])] : []),
     ...(trTabs.length ? [["trainings", "Trainings"]] : []),
     ["notes", "Mitteilungen" + (unreadN ? ` (${unreadN})` : "")], ...(me.is_admin ? [["admin", "Admin"]] : [])];
-  const views = { events: viewEvents, notes: viewNotes, heute: viewToday, tasks: viewTasks, start: viewStart, mine: viewMine, pool: viewPool, apps: viewApps, profile: viewProfile, admin: viewAdmin, teams: viewTeams, boards: viewBoards, shifts: viewShifts, trcal: viewTrainCal };
+  const views = { events: viewEvents, notes: viewNotes, heute: viewToday, tasks: viewTasks, start: viewStart, mine: viewMine, pool: viewPool, apps: viewApps, profile: viewProfile, admin: viewAdmin, teams: viewTeams, boards: viewBoards, shifts: viewShifts, trcal: viewTrainCal, turniere: () => tour.view() };
   const cur = k => st.view === k || (k === "trainings" && inTr);
   const nav = links.map(([k, l]) => `<button data-nav="${k}" aria-current="${cur(k) ? "page" : "false"}">${l}</button>`).join("");
   APPEL().innerHTML = `
@@ -3568,6 +3571,11 @@ async function enter() {
     if (!st.subscribed) { st.subscribed = true; st.api.subscribe(reload); }
   } catch (e) { console.error(e); APPEL().innerHTML = `<div class="empty"><b>Fehler beim Laden</b>${esc(friendly(e))}<br><br><button class="cta small dark" onclick="location.reload()">Neu laden</button></div>`; }
 }
+
+/* =====================================================================
+   Turniere – steht komplett in tournaments.js, hier nur die Verbindung zur App
+   ===================================================================== */
+const tour = window.PBTournaments ? window.PBTournaments.create({ st, LANG, esc, fmt, fTime, berlin, isoParts, openSheet, closeSheet, toast, friendly, render, canManage, toTop }) : null;
 
 async function boot() {
   startTranslation();

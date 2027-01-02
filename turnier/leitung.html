@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<title>Turnierleitung – PadelBros</title>
+<link rel="icon" type="image/png" href="logo.png">
+<!-- Helfer-Link: leitung.html#h=<Token>. Nach der richtigen PIN gibt die Datenbank einen Schlüssel heraus, der nur für dieses eine Event gilt.
+     Die Oberfläche selbst steht in live.js und ist dieselbe wie in der App. -->
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Bricolage;font-weight:200 800;font-display:swap;src:url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font:400 17px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid #111;outline-offset:2px}
+.top{background:#111;color:#fff}
+.top>div{display:flex;align-items:center;gap:12px;max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px}
+.top b{flex:1;min-width:0;font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;font-size:21px;line-height:1.15;overflow-wrap:anywhere}
+.top button{background:none;border:0;color:#fff;font:600 17px "Barlow Condensed",Arial,sans-serif;padding:12px 0 12px 12px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:18px 18px 80px}
+.pin{max-width:420px;margin:7vh auto 0;text-align:center}
+.pin h1{font-family:Bricolage,"Arial Black",sans-serif;font-weight:800;font-size:42px;line-height:1;letter-spacing:-.03em;margin:0 0 10px;color:#C6693A}
+.pin input{width:200px;min-height:74px;border:2px solid #111;border-radius:18px;text-align:center;font:800 40px Bricolage,Arial,sans-serif;letter-spacing:.2em;padding-left:.2em;margin:18px 0 0}
+.pin button{display:block;width:100%;min-height:58px;margin-top:18px;border:0;border-radius:999px;background:#C6693A;color:#fff;font:700 22px "Barlow Condensed",Arial,sans-serif;cursor:pointer}
+.err{background:#FDEDEB;color:#8C211B;border-radius:12px;padding:12px 14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="top"><div><b id="ti">PadelBros</b><button type="button" id="lang"></button></div></div>
+<main id="app"></main>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="views.js"></script>
+<script src="live.js"></script>
+<script>
+(function () {
+"use strict";
+const CFG = window.TOUR_CONFIG || {}, $ = s => document.querySelector(s), APP = $("#app");
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let EN = (store.get("pbt-lang") || (/^de\b/i.test(navigator.language || "de") ? "de" : "en")) === "en", live = null; const t = (de, en) => EN ? en : de;
+const token = new URLSearchParams(location.hash.slice(1)).get("h") || "", K = "pbt-helper-" + token.slice(0, 8);
+async function rpc(fn, args) {
+  let r; try { r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${fn}`, { method: "POST", referrerPolicy: "no-referrer", headers: { "Content-Type": "application/json", apikey: CFG.supabaseAnonKey, Authorization: "Bearer " + CFG.supabaseAnonKey }, body: JSON.stringify(args || {}) }); }
+  catch (e) { throw new Error(t("Keine Verbindung. Prüf dein Internet und versuch es nochmal.", "No connection. Check your internet and try again.")); }
+  const x = await r.text(), d = x ? JSON.parse(x) : null;
+  if (!r.ok) { if (/Kein Zugriff/.test(d?.message || "")) { store.set(K, null); live?.stop(); live = null; login(t("Der Zugang gilt nicht mehr. Bitte gib die PIN noch einmal ein.", "Access has expired. Please enter the PIN again.")); } throw new Error(d?.code === "P0001" ? d.message : t("Das hat nicht geklappt. Bitte lade die Seite neu.", "That didn't work. Please reload the page.")); }
+  return d;
+}
+function login(m) {
+  APP.innerHTML = `<form class="pin"><h1>${t("Turnierleitung", "Organisers")}</h1><p>${t("Gib die PIN ein, die du von PadelBros bekommen hast.", "Enter the PIN you received from PadelBros.")}</p><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN" required><p class="err" id="er" role="alert" ${m ? "" : "hidden"}></p><button>${t("Weiter", "Continue")}</button></form>`;
+  if (m) $("#er").textContent = m; $("#pin").focus();
+  $("form").onsubmit = async e => { e.preventDefault(); const er = $("#er"), say = x => { er.textContent = x; er.hidden = false; };
+    try { const r = await rpc("tour_helper_login", { p_token: token, p_pin: $("#pin").value }); if (r.ok) { store.set(K, { key: r.key, event: r.event }); return start(r); }
+      say(r.gone ? t("Dieser Helfer-Link gilt nicht mehr.", "This helper link is no longer valid.") : r.locked ? t("Zu viele falsche Versuche. Bitte melde dich bei PadelBros.", "Too many wrong attempts. Please contact PadelBros.") : t("Die PIN stimmt nicht.", "Wrong PIN.")); } catch (x) { say(x.message); } };
+}
+function start(a) { live?.stop(); APP.innerHTML = '<div id="live"></div>'; live = window.TourLive({ root: $("#live"), rpc, event: a.event, key: a.key, helper: true, lang: EN ? "en" : "de", onState: d => { $("#ti").textContent = d.S.event.title; document.title = `${d.S.event.title} – ${t("Turnierleitung", "Organisers")}`; } }); }
+function go() { $("#lang").textContent = EN ? "Deutsch" : "English"; document.documentElement.lang = EN ? "en" : "de"; if (!/^[0-9a-f-]{36}$/i.test(token)) { APP.innerHTML = `<p class="err">${t("Dieser Link ist unvollständig. Öffne ihn bitte noch einmal aus der Nachricht.", "This link is incomplete. Please open it again from the message.")}</p>`; return; } const a = store.get(K); a?.key ? start(a) : login(); }
+$("#lang").onclick = () => { EN = !EN; store.set("pbt-lang", EN ? "en" : "de"); go(); };
+addEventListener("hashchange", () => location.reload());
+go();
+})();
+</script>
+</body>
+</html>
