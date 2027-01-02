@@ -49,6 +49,7 @@ button.tv-c{cursor:pointer}
 .tv-pad .sd{border:2px solid var(--l);border-radius:16px;background:#fff;padding:12px 10px;text-align:center;font:600 17px/1.25 inherit;font-family:inherit;color:inherit;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:132px}
 .tv-pad .sd b{display:block;font-family:var(--dis);font-weight:800;font-size:52px;line-height:1;color:var(--i)}
 .tv-pad .sd[aria-pressed=true]{border-color:var(--o);background:#FDF9F7}.tv-pad .sd[aria-pressed=true] b{color:var(--o)}
+.tv-pad .sd[data-win]{justify-content:center;font-size:21px}
 .tv-pad .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px}
 .tv-pad .keys button{min-height:48px;border:1.5px solid var(--l);border-radius:12px;background:#fff;font-family:var(--con);font-weight:700;font-size:21px;color:var(--i)}
 .tv-pad .keys button[aria-pressed=true]{background:var(--i);border-color:var(--i);color:#fff}
@@ -69,17 +70,20 @@ function prepare(S) {
   return D;
 }
 const CAT = { damen: t("Damen", "Women"), herren: t("Herren", "Men"), mixed: "Mixed", offen: t("Offen", "Open") };
-const MODE = { americano: "Americano", mexicano: "Mexicano", king: "King of the Court", gruppen_ko: t("Gruppen + KO", "Groups + knockout"), ko: t("KO-Turnier", "Knockout"), champions: t("Champions-League-Modus", "Champions League format"), jeder: t("Jeder gegen jeden", "Round robin") };
-const level = x => { const a = x.level_min, b = x.level_max; return a == null && b == null ? "" : a == null ? t(`Level unter ${lnum(b)}`, `level under ${lnum(b)}`) : b == null ? t(`Level ab ${lnum(a)}`, `level ${lnum(a)} and up`) : t(`Level ${lnum(a)} bis unter ${lnum(b)}`, `level ${lnum(a)} to under ${lnum(b)}`); };
-const tName = x => x.final ? t("Finale", "Final") : [CAT[x.category], level(x)].filter(Boolean).join(", ");
+const MODE = { americano: "Americano", mexicano: "Mexicano", king: "King of the Court", gruppen_ko: t("Gruppen + KO", "Groups + knockout"), ko: t("KO-Turnier", "Knockout"), onepoint: "One Point Challenge", champions: t("Champions-League-Modus", "Champions League format"), jeder: t("Jeder gegen jeden", "Round robin") };
+const tName = x => x.final ? t("Finale", "Final") : x.label ? (x.category === "offen" ? x.label : `${x.label}, ${CAT[x.category]}`) : CAT[x.category];
 function phaseTitle(x) {
   const ph = x.ph; if (!ph) return MODE[x.mode];
   if (E.isRound(ph.mode)) return t(`Runde ${x.round}`, `Round ${x.round}`) + (ph.set?.rounds >= x.round ? t(` von ${ph.set.rounds}`, ` of ${ph.set.rounds}`) : "");
-  const open = x.ms.filter(m => m.kd === "ko" && !["fertig", "frei"].includes(m.s)); if (open.length) return stage(x, open.sort((a, b) => b.kr - a.kr)[0]);
+  const open = x.ms.filter(m => m.kd === "ko" && !["fertig", "frei"].includes(m.s)); if (open.length) return stage(x, { ...open.sort((a, b) => b.kr - a.kr)[0], g: 0 });
   if (x.ms.some(m => m.kd === "ko")) return t("Finale gespielt", "Final played");
   return { gruppen_ko: t("Gruppenphase", "Group stage"), champions: t("Ligaphase", "League phase"), jeder: MODE.jeder }[ph.mode] || MODE[ph.mode];
 }
 const stage = (x, m) => m.kd === "gruppe" ? (x.ph?.mode === "jeder" ? "" : t(`Gruppe ${letter(m.g)}`, `Group ${letter(m.g)}`)) : m.kd === "liga" ? t("Ligaphase", "League phase") : m.kd === "runde" ? "" : E.koLabel(m, champSize(x), EN);
+// Wo wird gespielt? Nur wenn eine Gruppe ein eigenes Feld hat, zum Beispiel „Gruppe B, Feld 2“
+const onCourts = (x, m) => m.cs ? (x.courts || []).filter(c => m.cs.includes(c.id)).map(c => c.name).join(", ") : "";
+const where = (x, m) => [stage(x, m), onCourts(x, m)].filter(Boolean).join(", ");
+const cups = x => [...new Set(x.ms.map(E.cupOf))].filter(Boolean).sort((a, b) => a - b), cupName = g => E.cupName(g, EN);
 const champSize = x => { if (x.ph?.mode !== "champions") return 0; const c = E.leagueCut(x.ph.teams.length); return c.playoff ? c.size : 0; };
 const letter = g => String.fromCharCode(64 + g);
 const scoreText = m => m.st?.length ? m.st.map(s => s.join(":")).join(" ") : `${m.x}:${m.y}`;
@@ -104,6 +108,14 @@ function current(x) {
   return x.ms.filter(m => ["laeuft", "gemeldet", "strittig"].includes(m.s)).sort((a, b) => (a.s === "laeuft") === (b.s === "laeuft") ? (ord[a.c] ?? 99) - (ord[b.c] ?? 99) : a.s === "laeuft" ? -1 : 1);
 }
 const upcoming = x => x.ph && !E.isRound(x.ph.mode) ? x.ms.filter(m => m.s === "wartet" && m.a && m.b).sort((a, b) => a.p - b.p) : [];
+// Ungefähre Startzeiten (Minuten ab jetzt) für alle wartenden Spiele, mit Rücksicht auf eigene Felder und spielende Teams
+function forecast(x) {
+  const per = E.minutesPerMatch(x.ph?.set?.score), run = current(x).filter(m => m.s === "laeuft"), C = (x.courts || []).map(c => ({ id: c.id, at: run.some(m => m.c === c.name) ? per / 2 : 0 })), busy = {};
+  for (const m of run) for (const n of [...m.a, ...m.b]) busy[n] = per / 2;
+  return Object.fromEntries(upcoming(x).map(m => { const own = m.cs ? C.filter(c => m.cs.includes(c.id)) : C, L = own.length ? own : C.length ? C : [{ at: 0 }], nos = [...m.a, ...m.b], free = Math.max(0, ...nos.map(n => busy[n] || 0)), c = L.reduce((a, b) => Math.max(b.at, free) < Math.max(a.at, free) ? b : a), s = Math.max(c.at, free); c.at = s + per; for (const n of nos) busy[n] = s + per; return [m.id, s]; }));
+}
+// Spiele vor diesem, die auf demselben Feld landen können
+const ahead = (x, m) => { const up = upcoming(x), i = up.findIndex(q => q.id === m.id); return up.slice(0, i).filter(q => !q.cs || !m.cs || q.cs.some(c => m.cs.includes(c))).length; };
 function bench(x) { if (!x.ph || !E.isRound(x.ph.mode)) return []; const on = new Set(current(x).flatMap(m => [...m.a, ...m.b])); return x.active.filter(p => !on.has(p.no)).map(p => p.no); }
 const courts = (D, x, o) => { const L = current(x); return L.length ? `<div class="tv-courts">${L.map(m => court(D, x, m, o)).join("")}</div>` : `<p class="tv-p">${t("Gerade läuft kein Spiel.", "No match is running right now.")}</p>`; };
 const benchText = (D, x) => { const B = bench(x); return B.length ? `<p class="tv-p"><b>${t("Pause:", "Pausing:")}</b> ${B.map(n => esc(D.name(n))).join(", ")}</p>` : ""; };
@@ -114,6 +126,8 @@ const rankCtx = x => ({ mode: x.ph.mode, fixed: !!x.ph.set?.fixed, players: seen
 function rankRows(D, x) {                                    // einheitliche Zeilen für Rangliste, auch über mehrere Phasen
   return E.standing(x.phases || [], x.all, seen(x)).map(r => ({ ...r, label: D.team(r.nos) }));
 }
+// Sieger von Gold, Silber und Bronze → [{ cup, nos }]
+function cupWinners(D, x) { return cups(x).flatMap(c => { const f = x.ms.find(m => E.cupOf(m) === c && m.kd === "ko" && m.kr === 2); return f && E.done(f) ? [{ cup: c, nos: f.x > f.y ? f.a : f.b }] : []; }); }
 function rankTable(D, x, o = {}) {
   if (!x.ph) return "";
   const king = x.ph.mode === "king", rows = E.isRound(x.ph.mode) ? E.ranking(rankCtx(x)).map(s => ({ rank: s.rank, nos: x.ph.set?.fixed ? x.ph.teams[s.team - 1] : [s.no], games: s.games, wins: s.wins, avg: s.avg, court: s.court })) : rankRows(D, x);
@@ -129,15 +143,16 @@ function tables(D, x, o = {}) {
   if (x.ph.mode === "champions") { const c = E.leagueCut(x.ph.teams.length), rows = E.leagueTable(x.ph, x.ms); return tableHtml(D, x, o.slice ? rows.slice(...o.slice) : rows, [c.direct, c.direct + c.playoff], o.me, o.slice?.[0] || 0) + (o.legend === false ? "" : `<p class="tv-p">${t(`Platz 1 bis ${c.direct} direkt im KO, Platz ${c.direct + 1} bis ${c.direct + c.playoff} in den Playoffs.`, `Places 1 to ${c.direct} go straight to the knockout, ${c.direct + 1} to ${c.direct + c.playoff} play the playoffs.`)}</p>`); }
   const G = E.groupTables(x.ph, x.ms), one = x.ph.mode === "jeder"; if (!G.length) return "";
   const list = o.groups ? G.slice(...o.groups) : G;
-  return `<div class="${one ? "" : "tv-g"}">${list.map(g => `<section>${one ? "" : `<h3 class="tv-h">${t("Gruppe", "Group")} ${letter(g.g)}</h3>`}${tableHtml(D, x, g.rows, one ? 0 : x.ph.set?.adv || 2, o.me)}</section>`).join("")}</div>`;
+  return `<div class="${one ? "" : "tv-g"}">${list.map(g => `<section>${one ? "" : `<h3 class="tv-h">${t("Gruppe", "Group")} ${letter(g.g)}</h3>`}${tableHtml(D, x, g.rows, one || x.ph.set?.cups > 1 || cups(x).length ? 0 : x.ph.set?.adv || 2, o.me)}</section>`).join("")}</div>`;
 }
 
 /* ------------------------------------------------------------ Turnierbaum */
 function bracket(D, x, o = {}) {
-  const kinds = o.trost ? ["trost"] : ["ko", "platz3"], ms = x.ms.filter(m => kinds.includes(m.kd)); if (!ms.length) return "";
+  if (!o.trost && !o.cup && cups(x).length) return cups(x).map(c => `<section style="margin-bottom:18px"><h3 class="tv-h">${cupName(c)}</h3>${bracket(D, x, { ...o, cup: c })}</section>`).join("");
+  const kinds = o.trost ? ["trost"] : ["ko", "platz3"], ms = x.ms.filter(m => kinds.includes(m.kd) && (!o.cup || m.g === o.cup)).map(m => o.cup ? { ...m, g: 0 } : m); if (!ms.length) return "";
   let rounds = [...new Set(ms.filter(m => m.kd !== "platz3").map(m => m.kr))].sort((a, b) => b - a);
   if (o.max) { const first = rounds.findIndex(r => ms.some(m => m.kr === r && m.kd !== "platz3" && !["fertig", "frei"].includes(m.s))); let from = first < 0 ? rounds.length - 1 : first; from = Math.max(0, Math.min(from, rounds.length - o.max)); while (from < rounds.length - 1 && ms.filter(m => m.kr === rounds[from]).length > (o.rows || 8)) from++; rounds = rounds.slice(from, from + o.max); }
-  const box = m => { const now = ["laeuft", "gemeldet", "strittig"].includes(m.s), L = s => { const v = s === "a" ? m.x : m.y, w = m.s === "fertig" && (s === "a" ? m.x > m.y : m.y > m.x) || (m.s === "frei" && m[s]); return `<div class="${w ? "w" : ""}${m[s] ? "" : " e"}"><span>${m[s] ? esc(D.team(m[s])) : m[s + "v"] ? t("frei", "bye") : "…"}</span><b>${["fertig", "gemeldet"].includes(m.s) && v != null ? (m.st?.length ? m.st.map(q => q[s === "a" ? 0 : 1]).join(" ") : v) : ""}</b></div>`; };
+  const box = m => { const now = ["laeuft", "gemeldet", "strittig"].includes(m.s), L = s => { const v = s === "a" ? m.x : m.y, w = m.s === "fertig" && (s === "a" ? m.x > m.y : m.y > m.x) || (m.s === "frei" && m[s]); return `<div class="${w ? "w" : ""}${m[s] ? "" : " e"}"><span>${m[s] ? o.sw ? `<button type="button" class="sw" data-tw="${m["t" + s]}" aria-pressed="${o.sw.sel === m["t" + s]}">${esc(D.team(m[s]))}</button>` : esc(D.team(m[s])) : m[s + "v"] ? t("frei", "bye") : "…"}</span><b>${["fertig", "gemeldet"].includes(m.s) && v != null ? (m.st?.length ? m.st.map(q => q[s === "a" ? 0 : 1]).join(" ") : v) : ""}</b></div>`; };
     const tag = o.act && m.a && m.b ? "button" : "div"; return `<${tag} class="tv-m${now ? " now" : ""}" ${tag === "button" ? `type="button" data-tl="${o.act}" data-id="${m.id}"` : ""}>${now && m.c ? `<small>${esc(m.c)}</small>` : ""}${L("a")}${L("b")}</${tag}>`; };
   const third = ms.find(m => m.kd === "platz3");
   return `<div class="tv-b">${rounds.map(r => { const N = Math.max(...ms.filter(m => m.kd !== "platz3").map(m => m.kr)), slots = {}; ms.filter(m => m.kr === r && m.kd !== "platz3").forEach(m => slots[+m.k.split("-")[1]] = m);
@@ -147,13 +162,14 @@ function bracket(D, x, o = {}) {
 
 /* ------------------------------------------------------------ Ergebniseingabe (Turnierleitung und Spieler) */
 function pad(D, x, m) {
-  const sc = x.phases.find(p => p.no === m.ph)?.set?.score || { type: "sum", points: 21 }, mode = x.phases.find(p => p.no === m.ph)?.mode, nd = E.noDraw(mode, m), n = sc.points || 21, sets = sc.type === "sets";
-  const P = { side: "a", x: m.x ?? null, y: m.y ?? null, st: sets ? Array.from({ length: sc.sets || 1 }, (_, i) => m.st?.[i]?.slice() || ["", ""]) : null };
+  const sc = x.phases.find(p => p.no === m.ph)?.set?.score || { type: "sum", points: 21 }, mode = x.phases.find(p => p.no === m.ph)?.mode, nd = E.noDraw(mode, m), n = sc.points || 21, sets = sc.type === "sets", point = E.isPoint(sc);
+  const P = { auto: point, side: "a", x: m.x ?? null, y: m.y ?? null, st: sets ? Array.from({ length: sc.sets || 1 }, (_, i) => m.st?.[i]?.slice() || ["", ""]) : null };
   if (sets) P.x = P.y = null;
   const A = esc(D.team(m.a)), B = esc(D.team(m.b));
   P.html = () => {
     if (sets) return `<div class="tv-pad"><p class="hint">${sc.sets === 3 ? t("Zwei Gewinnsätze. Steht es 1:1, zählt ein Tiebreak bis 10 als dritter Satz.", "Best of three. At 1 all, a tie-break to 10 is the third set.") : t(`Ein Satz bis ${sc.games || 6}.`, `One set to ${sc.games || 6}.`)}</p>
       <div class="set" style="--n:${P.st.length}"><i></i>${P.st.map((_, i) => `<small>${P.st.length > 1 ? `${t("Satz", "Set")} ${i + 1}` : t("Spiele", "Games")}</small>`).join("")}${[A, B].map((l, j) => `<span>${l}</span>${P.st.map((q, i) => `<input inputmode="numeric" maxlength="2" data-set="${i}-${j}" tabindex="${i + 1}" aria-label="${t("Satz", "Set")} ${i + 1}, ${l}" value="${q[j]}">`).join("")}`).join("")}</div></div>`;
+    if (point) return `<div class="tv-pad"><p class="hint">${t("Ein Punkt entscheidet. Wer hat ihn gemacht?", "One point decides. Who won it?")}</p><div class="sides">${[["a", A, P.x === 1], ["b", B, P.y === 1]].map(([s, l, w]) => `<button type="button" class="sd" data-win="${s}" aria-pressed="${w}"><span>${l}</span>${w ? `<b style="font-size:26px">${t("Punkt ✓", "Point ✓")}</b>` : ""}</button>`).join("")}</div></div>`;
     const max = sc.type === "time" ? 30 : n, v = P.side === "a" ? P.x : P.y;
     const hint = sc.type === "sum" ? t(`Tippe die Punkte von einem Team an. Zusammen sind es ${n}.`, `Tap one team's points. Both add up to ${n}.`) : sc.type === "race" ? t(`Gespielt wird bis ${n}. Tippe die Punkte des Verlierers an.`, `First to ${n}. Tap the loser's points.`) : t("Tippe für beide Teams die Punkte an.", "Tap the points for both teams.");
     const half = sc.type === "sum" && nd && n % 2 === 0 && P.x + P.y >= n && (P.x === n / 2 || P.y === n / 2) && Math.max(P.x, P.y) <= n / 2 + 1;
@@ -162,6 +178,7 @@ function pad(D, x, m) {
       <p class="hint">${hint}</p><div class="keys">${Array.from({ length: max + 1 }, (_, i) => `<button type="button" data-num="${i}" aria-pressed="${v === i}">${i}</button>`).join("")}</div></div>`;
   };
   P.click = d => {                                           // true = neu zeichnen
+    if (d.win) { P.x = +(d.win === "a"); P.y = +(d.win === "b"); return true; }
     if (d.pad) { P.side = d.pad; return true; }
     if (d.golden) { P.x = n / 2 + (d.golden === "a" ? 1 : 0); P.y = n / 2 + (d.golden === "b" ? 1 : 0); return true; }
     if (d.num === undefined) return false;
@@ -172,7 +189,7 @@ function pad(D, x, m) {
   };
   P.input = el => { if (!el.dataset.set) return; const [i, j] = el.dataset.set.split("-").map(Number); P.st[i][j] = el.value.replace(/\D/g, ""); };
   P.value = () => { const st = sets ? P.st.filter(q => q[0] !== "" || q[1] !== "").map(q => q.map(Number)) : null, r = E.checkScore(sc, P.x, P.y, st, nd); return r ? { x: r[0], y: r[1], st } : null; };
-  P.error = () => sets ? t("Diese Sätze sind so nicht möglich. Prüf bitte die Zahlen.", "These sets aren't possible. Please check the numbers.") : nd && P.x != null && P.x === P.y ? t("Unentschieden geht hier nicht. Spielt einen Entscheidungspunkt.", "No draws here. Play a deciding point.") : t("Bitte das Ergebnis eintragen.", "Please enter the score.");
+  P.error = () => sets ? t("Diese Sätze sind so nicht möglich. Prüf bitte die Zahlen.", "These sets aren't possible. Please check the numbers.") : point ? t("Bitte das Team antippen, das den Punkt gemacht hat.", "Please tap the team that won the point.") : nd && P.x != null && P.x === P.y ? t("Unentschieden geht hier nicht. Spielt einen Entscheidungspunkt.", "No draws here. Play a deciding point.") : t("Bitte das Ergebnis eintragen.", "Please enter the score.");
   return P;
 }
 function clockText(x, off) {                                 // Restzeit „07:42“, null = keine Uhr
@@ -182,5 +199,5 @@ function clockText(x, off) {                                 // Restzeit „07:4
 const fmtS = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 if (!document.getElementById("tv-css")) document.head.appendChild(Object.assign(document.createElement("style"), { id: "tv-css", textContent: CSS }));
-return { t, esc, num, lnum, time, prepare, CAT, MODE, level, tName, phaseTitle, stage, scoreText, court, current, upcoming, bench, courts, benchText, rankRows, rankTable, tables, bracket, pad, clockText, letter };
+return { t, esc, num, lnum, time, prepare, CAT, MODE, tName, phaseTitle, stage, where, onCourts, cups, cupName, cupWinners, forecast, ahead, scoreText, court, current, upcoming, bench, courts, benchText, rankRows, rankTable, tables, bracket, pad, clockText, letter };
 };

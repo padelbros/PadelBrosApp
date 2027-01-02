@@ -37,8 +37,8 @@ select tour_save_event(null, jsonb_build_object('title', 'Test Spielbetrieb', 's
 select slug from tour_events where id = :'ev' \gset
 select (array_agg(id order by sort))[1] as t1, (array_agg(id order by sort))[2] as t2, (array_agg(id order by sort))[3] as t3, (array_agg(id order by sort))[4] as tf from tour_tournaments where event_id = :'ev' \gset
 select (array_agg(id order by sort))[1] as c1, (array_agg(id order by sort))[2] as c2, (array_agg(id order by sort))[3] as c3, (array_agg(id order by sort))[4] as c4 from tour_courts where active and kind = 'double' \gset
-select tour_staff_add(:'t1', (select jsonb_agg(jsonb_build_object('first_name', 'Spieler', 'last_name', 'Num' || i, 'level', 3)) from generate_series(1, 9) i)) \g /dev/null
-select tour_staff_add(:'t2', (select jsonb_agg(jsonb_build_object('first_name', 'Team', 'last_name', 'Num' || i, 'level', 3, 'team', 'z' || ((i + 1) / 2))) from generate_series(1, 8) i)) \g /dev/null
+select tour_staff_add(:'t1', (select jsonb_agg(jsonb_build_object('first_name', 'Spieler', 'last_name', 'Nummer' || i)) from generate_series(1, 9) i)) \g /dev/null
+select tour_staff_add(:'t2', (select jsonb_agg(jsonb_build_object('first_name', 'Team', 'last_name', 'Nummer' || i, 'team', 'z' || ((i + 1) / 2))) from generate_series(1, 8) i)) \g /dev/null
 select tour_checkin_all(:'t1', null) \g /dev/null
 select tour_checkin_all(:'t2', null) \g /dev/null
 
@@ -108,7 +108,7 @@ select pg_temp.fails('authenticated', format('select tour_move_match(%L, null, n
 select tour_set_score((pg_temp.m(:'t2', 'p')).id, null, 11, 10) \g /dev/null
 select tour_finish(:'t2', null, '[{"no":16,"rank":1,"games":2,"wins":2,"pts":27},{"no":17,"rank":1,"games":2,"wins":2,"pts":27},{"no":999,"rank":2}]') \g /dev/null
 select pg_temp.ok((select count(*) = 2 from tour_results where tournament_id = :'t2') and (select play = 'fertig' from tour_tournaments where id = :'t2'), 'Beenden speichert den Endstand, unbekannte Nummern fallen raus');
-select pg_temp.ok((select (x ->> 'wins')::int = 1 and (x ->> 'games')::int = 2 from jsonb_array_elements(tour_stats(30)) x where x ->> 'name' = 'Team Num7'), 'Der Endstand steht in der Statistik');
+select pg_temp.ok((select (x ->> 'wins')::int = 1 and (x ->> 'games')::int = 2 from jsonb_array_elements(tour_stats(30)) x where x ->> 'name' = 'Team Nummer7'), 'Der Endstand steht in der Statistik');
 select tour_reopen(:'t2', null) \g /dev/null
 select pg_temp.ok((select play = 'laeuft' from tour_tournaments where id = :'t2') and not exists (select 1 from tour_results where tournament_id = :'t2'), 'Ein beendetes Turnier lässt sich wieder öffnen');
 
@@ -125,12 +125,12 @@ begin
 end $$;
 
 -- ------------------------------------------------------------------ 4. Feste Teams und Warteliste
-select tour_signup(:'slug', jsonb_build_array(jsonb_build_object('first_name','Lea','last_name','Eins','gender','w','level',3,'tournament_id',:'t3','team','a'), jsonb_build_object('first_name','Tom','last_name','Eins','gender','m','level',3,'tournament_id',:'t3','team','a')), null, true) \g /dev/null
+select tour_signup(:'slug', jsonb_build_array(jsonb_build_object('first_name','Lea','last_name','Eins','gender','w','tournament_id',:'t3','team','a'), jsonb_build_object('first_name','Tom','last_name','Eins','gender','m','tournament_id',:'t3','team','a')), null, true) \g /dev/null
 select pg_temp.ok((select count(distinct team_no) = 1 and count(team_no) = 2 from tour_entries where tournament_id = :'t3'), 'Zu zweit angemeldet: beide sind ein Team');
-select tour_signup(:'slug', jsonb_build_array(jsonb_build_object('first_name','Solo','last_name',x,'gender','w','level',3,'tournament_id',:'t3')), null, true) from unnest(array['Drei','Vier','Fünf']) x \g /dev/null
-select tour_signup(:'slug', jsonb_build_array(jsonb_build_object('first_name','Pia','last_name','Paar','gender','w','level',3,'tournament_id',:'t3','team','b'), jsonb_build_object('first_name','Max','last_name','Paar','gender','m','level',3,'tournament_id',:'t3','team','b')), null, true) \g /dev/null
+select tour_signup(:'slug', jsonb_build_array(jsonb_build_object('first_name','Solo','last_name',x,'gender','w','tournament_id',:'t3')), null, true) from unnest(array['Drei','Vier','Fünf']) x \g /dev/null
+select tour_signup(:'slug', jsonb_build_array(jsonb_build_object('first_name','Pia','last_name','Paar','gender','w','tournament_id',:'t3','team','b'), jsonb_build_object('first_name','Max','last_name','Paar','gender','m','tournament_id',:'t3','team','b')), null, true) \g /dev/null
 select pg_temp.ok((select bool_and(status = 'warteliste') and count(*) = 2 from tour_entries where tournament_id = :'t3' and last_name = 'Paar'), 'Passt nur noch einer rein, wartet das ganze Team');
-select pg_temp.fails('anon', format('select tour_signup(%L, %L, null, true)', :'slug', jsonb_build_array(jsonb_build_object('first_name','Eva','last_name','Final','gender','w','level',3,'tournament_id',:'tf'))), 'läuft schon', 'Für das Finale kann sich niemand selbst anmelden');
+select pg_temp.fails('anon', format('select tour_signup(%L, %L, null, true)', :'slug', jsonb_build_array(jsonb_build_object('first_name','Eva','last_name','Final','gender','w','tournament_id',:'tf'))), 'läuft schon', 'Für das Finale kann sich niemand selbst anmelden');
 
 -- ------------------------------------------------------------------ 5. Helfer-Link
 select tour_save_helper(:'ev', null, 'Kim') as h \gset
@@ -154,7 +154,7 @@ select pg_temp.fails('anon', format('select tour_lead(%L, %L)', :'ev', :'hk'), '
 -- ------------------------------------------------------------------ 6. Was alle sehen dürfen
 set local role anon; select tour_live(:'slug')::text as pub \gset
 reset role;
-select pg_temp.ok(:'pub' !~ '"(level|contact|token|pin|key|checkin_code|paid)"' and (:'pub'::jsonb -> 'log') in ('null'::jsonb) and :'pub' !~ 'Num1"', 'Handy und Beamer bekommen keine Level, Kontakte, Links oder vollen Nachnamen');
+select pg_temp.ok(:'pub' !~ '"(level|contact|token|pin|key|checkin_code|paid)"' and (:'pub'::jsonb -> 'log') in ('null'::jsonb) and :'pub' !~ 'Nummer1', 'Handy und Beamer bekommen keine Level, Kontakte, Links oder vollen Nachnamen');
 select pg_temp.ok((tour_live(:'slug', (:'pub'::jsonb ->> 'v')::bigint) - 'v' - 'now') = '{}'::jsonb, 'Ohne Änderung kommt nur die Uhrzeit zurück');
 update tour_events set starts_at = now() - interval '40 days', ends_at = now() - interval '39 days' where id = :'ev';
 select pg_temp.ok((tour_live(:'slug') ->> 'gone')::boolean, 'Nach 30 Tagen ist das Turnier öffentlich nicht mehr zu sehen');

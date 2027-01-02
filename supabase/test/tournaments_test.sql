@@ -43,7 +43,7 @@ end $$;
 select pg_temp.ok((select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.proname like 'tour\_%' and has_function_privilege('anon', p.oid, 'execute'))
   = array['tour_add_ko','tour_announce','tour_away','tour_cancel','tour_checkin','tour_checkin_all','tour_clock','tour_confirm','tour_edit','tour_finish','tour_helper_login','tour_lead','tour_lead_add',
-    'tour_lead_entry','tour_list_get','tour_list_save','tour_list_teams','tour_live','tour_login','tour_logo','tour_me','tour_move_match','tour_next_round','tour_public','tour_reopen','tour_report',
+    'tour_lead_entry','tour_list_get','tour_list_save','tour_live','tour_logo','tour_me','tour_move_match','tour_next_round','tour_pick','tour_plan','tour_public','tour_reopen','tour_report',
     'tour_set_courts','tour_set_pool','tour_set_score','tour_set_teams','tour_signup','tour_start','tour_swap','tour_undo','tour_upcoming'],
   'Gäste dürfen genau die freigegebenen Turnier-Funktionen aufrufen');
 -- Leitungs-Funktionen sind ohne Login erreichbar (Helfer). Jede muss ohne gültigen Schlüssel ablehnen.
@@ -78,7 +78,7 @@ select pg_temp.act('aylin@example.com');
 set local role authenticated;
 select tour_save_event(null, jsonb_build_object('title', 'Testturnier', 'starts_at', now() + interval '5 days', 'ends_at', now() + interval '5 days 4 hours'),
   jsonb_build_array(
-    jsonb_build_object('category', 'offen', 'mode', 'americano', 'max_players', 4, 'level_min', 2, 'level_max', 3),
+    jsonb_build_object('category', 'offen', 'mode', 'americano', 'max_players', 4, 'label', 'Anfänger'),
     jsonb_build_object('category', 'mixed', 'mode', 'americano', 'max_players', 4),
     jsonb_build_object('category', 'damen', 'mode', 'king', 'max_players', 8))) as ev \gset
 reset role;
@@ -92,15 +92,14 @@ select pg_temp.fails('authenticated', format($$select tour_save_event(null, '{"t
 -- ------------------------------------------------------------------ 3. Anmeldung und Warteliste
 select pg_temp.act(null);
 set local role anon;
-select tour_signup(:'slug', (select jsonb_agg(jsonb_build_object('first_name', 'Offen', 'last_name', 'P' || i, 'level', '2,5', 'tournament_id', :'t_offen')) from generate_series(1, 6) i), '0171 1', true) as r1 \gset
+select tour_signup(:'slug', (select jsonb_agg(jsonb_build_object('first_name', 'Offen', 'last_name', 'P' || i, 'tournament_id', :'t_offen')) from generate_series(1, 6) i), '0171 1', true) as r1 \gset
 reset role;
 select pg_temp.ok((select string_agg(x ->> 'status', ',') from jsonb_array_elements(:'r1'::jsonb) x) = 'angemeldet,angemeldet,angemeldet,angemeldet,warteliste,warteliste', '4 Plätze, der Rest kommt auf die Warteliste');
 select pg_temp.ok((:'r1'::jsonb -> 5 ->> 'wait_pos') = '2', 'Wartelistenplatz stimmt');
-select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"offen","last_name":"p1","level":"2.5","tournament_id":"%s"}]', null, true)$$, :'slug', :'t_offen'), 'schon eingetragen', 'Doppelte Anmeldung wird erkannt');
-select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"A","last_name":"B","level":"2.5","tournament_id":"%s"}]', null, false)$$, :'slug', :'t_offen'), 'stimme zu', 'Ohne Zustimmung keine Anmeldung');
-select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"A","last_name":"B","tournament_id":"%s"}]', null, true)$$, :'slug', :'t_offen'), 'Playtomic-Level', 'Level ist Pflicht, wenn das Turnier einen Bereich hat');
-select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"A","last_name":"B","level":"9","tournament_id":"%s"}]', null, true)$$, :'slug', :'t_offen'), 'zwischen 0 und 7', 'Unmögliches Level wird abgelehnt');
-select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"<b>A","last_name":"B","level":"2","tournament_id":"%s"}]', null, true)$$, :'slug', :'t_offen'), 'nur den Namen', 'Kein HTML im Namen');
+select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"offen","last_name":"p1","tournament_id":"%s"}]', null, true)$$, :'slug', :'t_offen'), 'schon eingetragen', 'Doppelte Anmeldung wird erkannt');
+select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"A","last_name":"B","tournament_id":"%s"}]', null, false)$$, :'slug', :'t_offen'), 'stimme zu', 'Ohne Zustimmung keine Anmeldung');
+select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":" ","last_name":"B","tournament_id":"%s"}]', null, true)$$, :'slug', :'t_offen'), 'einen Vornamen', 'Ohne Vornamen geht es nicht');
+select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"<b>A","last_name":"B","tournament_id":"%s"}]', null, true)$$, :'slug', :'t_offen'), 'nur den Namen', 'Kein HTML im Namen');
 select pg_temp.fails('anon', format($$select tour_signup(%L, '[{"first_name":"A","last_name":"B","gender":"m","tournament_id":"%s"}]', null, true)$$, :'slug', :'t_damen'), 'nur für Damen', 'Damen-Turnier nimmt keine Männer');
 
 set local role anon;
@@ -126,7 +125,7 @@ select pg_temp.ok(tour_free(:'t_damen') = 2, 'Eine Liste reserviert ihre Plätze
 select pg_temp.fails('authenticated', format($$select tour_save_list(null, %L, 'Zu groß', 3)$$, :'t_damen'), 'nur noch 2', 'Mehr reservieren als frei ist geht nicht');
 select pg_temp.act(null);
 set local role anon;
-select tour_list_save(:'lt', 0, '[{"first_name":"Anna","last_name":"A","level":"1"},{"first_name":"Bea","last_name":"B"},{"first_name":"Cleo","last_name":"C"}]', true) as r4 \gset
+select tour_list_save(:'lt', 0, '[{"first_name":"Anna","last_name":"A"},{"first_name":"Bea","last_name":"B"},{"first_name":"Cleo","last_name":"C"}]', true) as r4 \gset
 reset role;
 select pg_temp.ok(jsonb_array_length(:'r4'::jsonb -> 'people') = 3 and (:'r4'::jsonb ->> 'version') = '1', 'Liste gespeichert');
 select pg_temp.fails('anon', format($$select tour_list_save(%L, 0, '[]', true)$$, :'lt'), 'inzwischen geändert', 'Veralteter Stand überschreibt nichts');
@@ -141,20 +140,12 @@ reset role;
 select pg_temp.ok(tour_free(:'t_damen') = 5, 'Geschlossene Liste gibt freie Plätze zurück');
 select pg_temp.fails('anon', format($$select tour_list_save(%L, 2, '[]', true)$$, :'lt'), 'geschlossen', 'Geschlossene Liste lässt sich nicht mehr ändern');
 
--- ------------------------------------------------------------------ 5. Code, Check-in, Turnierleitung
+-- ------------------------------------------------------------------ 5. Check-in, Turnierleitung
 select pg_temp.act(null);
-set local role anon;
-select tour_login(:'slug', 2, 'xxxx') as b1, tour_login(:'slug', 2, 'xxxx') as b2, tour_login(:'slug', 2, 'xxxx') as b3, tour_login(:'slug', 2, 'xxxx') as b4 \gset
-select tour_login(:'slug', 2, 'xxxx') as b5 \gset
-select tour_login(:'slug', 2, :'r1'::jsonb -> 1 ->> 'code') as b6, tour_login(:'slug', 3, :'r1'::jsonb -> 2 ->> 'code') as b7 \gset
-reset role;
-select pg_temp.ok((:'b5'::jsonb ->> 'locked')::boolean and not (:'b6'::jsonb ->> 'ok')::boolean, 'Nach 5 falschen Codes ist der Zugang gesperrt');
-select pg_temp.ok((:'b7'::jsonb ->> 'ok')::boolean, 'Startnummer und Code öffnen die Anmeldung auf einem anderen Handy');
-select pg_temp.fails('anon', format($$select tour_checkin(%L, 'falsch')$$, :'r1'::jsonb -> 1 ->> 'token'), 'QR-Code in der Halle', 'Check-in braucht den Code aus der Halle');
-select pg_temp.fails('anon', format($$select tour_checkin(%L, %L)$$, :'r1'::jsonb -> 1 ->> 'token', :'cc'), 'am Turniertag', 'Check-in erst am Turniertag');
+select pg_temp.fails('anon', format($$select tour_checkin(%L, null)$$, :'r1'::jsonb -> 1 ->> 'token'), '3 Stunden vor', 'Check-in erst ab 3 Stunden vor dem Start');
 update tour_events set starts_at = now() + interval '1 minute', ends_at = now() + interval '3 hours' where id = :'ev';
 update tour_tournaments set starts_at = now() + interval '1 minute' where event_id = :'ev';
-set local role anon; select tour_checkin((:'r1'::jsonb -> 1 ->> 'token')::uuid, :'cc') as c1 \gset
+set local role anon; select tour_checkin((:'r1'::jsonb -> 1 ->> 'token')::uuid, null) as c1 \gset
 reset role;
 select pg_temp.ok((:'c1'::jsonb ->> 'checked_in')::boolean, 'Check-in am Turniertag');
 select pg_temp.fails('anon', format($$select tour_checkin(%L, %L)$$, :'r1'::jsonb -> 5 ->> 'token', :'cc'), 'Warteliste', 'Wer auf der Warteliste steht, kann nicht einchecken');

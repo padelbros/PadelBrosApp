@@ -197,6 +197,8 @@ Add a line here for every notable change (newest first).
 
 | Date | Change |
 |---|---|
+| 2027-01-02 | Tournaments: One Point Challenge, gold/silver/bronze after the groups, set groups by hand, own court per group, change the schedule during play, Playtomic level as an optional switch (migration `20270102190000`, function `tour_plan`); service worker `pb-app-v33` |
+| 2027-01-02 | Tournaments, simpler: players scan one QR code and tap their name, self sign-up is an optional switch, first name is enough, name fields by number of players, optional label per tournament (migration `20270102170000`, function `tour_pick`) |
 | 2026-12-30 | Tournaments, match play: draws, scores by players and staff, rankings, knockout, projector page, helper link, final block, fixed teams, templates, sponsor logo, statistics (`turnier/engine.js`, `views.js`, `live.js`, `beamer.html`, `leitung.html`; migration `20261230150000`); service worker `pb-app-v31` |
 | 2026-12-28 | Tournaments, stage 1: new tab "Turniere" (`app/tournaments.js`), public guest page (`turnier/`, separate Netlify site), tables and functions `tour_…`, rule tests (`scripts/test-db.sh test`); service worker `pb-app-v30` |
 | 2026-11-27 | Availability: workers mark open shifts they can work in a month calendar (Dienstplan → Meine Verfügbarkeit); new table `shift_availability`; service worker `pb-app-v24` |

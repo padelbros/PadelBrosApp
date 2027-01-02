@@ -5,15 +5,16 @@
 
    Begriffe
      Spieler   { no, level, gender, team, extra }     no = Startnummer (eindeutig im Event)
-     Spiel     { k, rn, kd, g, kr, p, a:[no,no], b:[no,no], ta, tb, c, s, x, y, st }
-               k Schlüssel, rn Runde, kd Art (runde|gruppe|liga|ko|trost|platz3), g Gruppe, kr KO-Runde (Teams in der Runde),
-               p Reihenfolge, ta/tb Teamnummern, c Feld, s Status, x:y Ergebnis, st Sätze
+     Spiel     { k, rn, kd, g, kr, p, a:[no,no], b:[no,no], ta, tb, c, cs, s, x, y, st }
+               k Schlüssel, rn Runde, kd Art (runde|gruppe|liga|ko|trost|platz3), g Gruppe (im KO: 1 Gold, 2 Silber, 3 Bronze),
+               kr KO-Runde (Teams in der Runde), p Reihenfolge, ta/tb Teamnummern, c Feld, cs erlaubte Felder (leer: alle), s Status, x:y Ergebnis, st Sätze
      Phase     { no, mode, set, teams:[[no,no],…] }   Teamnummer = Position in teams + 1 */
 (function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.TourEngine = make(); })(typeof self !== "undefined" ? self : this, function () {
 "use strict";
 
 const ROUND = ["americano", "mexicano", "king"];            // Runde für Runde ausgelost
 const isRound = m => ROUND.includes(m);                      // alles andere: fester Spielplan, freie Felder füllen sich von selbst
+const KO = ["ko", "onepoint"], isKo = m => KO.includes(m);      // reine KO-Turniere. One Point Challenge: jedes Spiel ist genau ein Punkt
 const DONE = ["fertig"];
 const done = m => DONE.includes(m.s) && m.x != null && m.y != null;
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -215,18 +216,20 @@ function makeTeams(players, mixed, seed, order) {
 function seedTeams(teams, players, by, seed) { const r = rng(seed), k = teams.map((t, i) => ({ no: i + 1, l: by === "level" ? teamLevel(t, players) : 0, t: r() })); return k.sort((a, b) => b.l - a.l || a.t - b.t).map(x => x.no); }
 
 /* ---------------------------------------------------------------- Spielplan ordnen: niemand spielt zweimal direkt hintereinander, wenn es anders geht */
+// on = Nummern der erlaubten Felder (ab 0), wenn eine Gruppe ihr eigenes Feld hat
 function orderQueue(list, courts) {
   const left = list.slice(), out = [], last = {}; let wave = 0;
   while (left.length) {
     wave++; const busy = new Set(), take = [];
     for (let i = 0; i < courts && left.length; i++) {
       let bi = -1, bs = Infinity;
-      left.forEach((m, k) => { if (busy.has(m.ta) || busy.has(m.tb)) return; const s = Math.max(last[m.ta] ?? -9, last[m.tb] ?? -9) * 100 + (last[m.ta] ?? -9) + (last[m.tb] ?? -9) + (m.p || 0) * .001; if (s < bs) { bs = s; bi = k; } });
-      if (bi < 0) break; const m = left.splice(bi, 1)[0]; busy.add(m.ta); busy.add(m.tb); take.push(m);
+      left.forEach((m, k) => { if (busy.has(m.ta) || busy.has(m.tb) || (m.on && !m.on.includes(i))) return; const s = Math.max(last[m.ta] ?? -9, last[m.tb] ?? -9) * 100 + (last[m.ta] ?? -9) + (last[m.tb] ?? -9) + (m.p || 0) * .001; if (s < bs) { bs = s; bi = k; } });
+      if (bi < 0) continue; const m = left.splice(bi, 1)[0]; busy.add(m.ta); busy.add(m.tb); take.push(m);
     }
+    if (!take.length) take.push(...left.splice(0));
     for (const m of take) { last[m.ta] = last[m.tb] = wave; out.push(m); }
   }
-  return out.map((m, i) => ({ ...m, p: i }));
+  return out.map(({ on, ...m }, i) => ({ ...m, p: i }));
 }
 function roundRobin(ids) {                                   // Kreisverfahren → [[Runde, x, y], …]
   const L = ids.slice(); if (L.length % 2) L.push(null); const n = L.length, out = [];
@@ -237,10 +240,11 @@ const side = (teams, a, b) => ({ ta: a, tb: b, a: teams[a - 1], b: teams[b - 1] 
 
 /* ---------------------------------------------------------------- Gruppenphase */
 function groupCount(n, size) { return Math.max(1, Math.min(Math.floor(n / 3) || 1, Math.round(n / size))); }
-function groups(teams, seeds, size, courts) {
-  const G = groupCount(teams.length, size), list = range(G).map(() => []);
-  seeds.forEach((t, i) => { const row = Math.floor(i / G), col = i % G; list[row % 2 ? G - 1 - col : col].push(t); });      // Schlangenverfahren
-  const ms = list.flatMap((g, gi) => roundRobin(g).map(([r, a, b], i) => ({ k: `g${gi + 1}-${i + 1}`, kd: "gruppe", g: gi + 1, p: r * 1000 + gi, ...side(teams, a, b) })));
+const snake = (seeds, G) => { const list = range(G).map(() => []); seeds.forEach((t, i) => { const row = Math.floor(i / G), col = i % G; list[row % 2 ? G - 1 - col : col].push(t); }); return list; };      // Schlangenverfahren
+// o: { count: Anzahl Gruppen, list: fertige Einteilung [[Team, …], …], own: erlaubte Felder je Gruppe [[0], [1], …] }
+function groups(teams, seeds, size, courts, o = {}) {
+  const list = o.list || snake(seeds, o.count ? Math.max(1, Math.min(o.count, Math.floor(teams.length / 2))) : groupCount(teams.length, size));
+  const ms = list.flatMap((g, gi) => roundRobin(g).map(([r, a, b], i) => ({ k: `g${gi + 1}-${i + 1}`, kd: "gruppe", g: gi + 1, p: r * 1000 + gi, ...(o.own?.[gi]?.length ? { on: o.own[gi] } : {}), ...side(teams, a, b) })));
   return { groups: list, matches: orderQueue(ms, courts) };
 }
 function groupTables(phase, matches) {
@@ -284,9 +288,24 @@ function bracket(teams, seeds, opt = {}) {
   const rank = m => m.kd === "platz3" ? 2.5 : m.kd === "trost" ? m.kr * 2 === N ? N / 2 - .5 : m.kr + (m.kr === 2 ? 1.2 : -.5) : m.kr;
   return out.sort((a, b) => rank(b) - rank(a) || a.i - b.i).map((m, p) => ({ ...m, p }));
 }
+// Gold, Silber, Bronze: Nach den Gruppen spielen alle weiter, jede Runde in ihrem eigenen Baum. order = Teams vom besten zum schwächsten.
+// Die Größen: möglichst keine Freilose, Gold nie kleiner als Silber, Silber nie kleiner als Bronze.
+const CUPS = ["Gold", "Silber", "Bronze"], CUPS_EN = ["Gold", "Silver", "Bronze"], cupName = (g, en) => (en ? CUPS_EN : CUPS)[g - 1] || "";
+const cupOf = m => ["ko", "platz3"].includes(m.kd) ? m.g || 0 : 0;
+function cupSizes(T, n) {
+  let best = null, bc = Infinity; const up = s => { let N = 2; while (N < s) N *= 2; return N; };
+  const go = (left, k, max, L) => { if (k === 1) { if (left < 2 || left > max) return; const S = [...L, left], c = S.reduce((x, s) => x + up(s) - s + (s === 2 ? 1.5 : 0), 0) + (S[0] - left) * .6; if (c < bc - 1e-9) { bc = c; best = S; } return; } for (let s = Math.min(max, left - 2 * (k - 1)); s >= 2; s--) go(left - s, k - 1, s, [...L, s]); };
+  if (T >= 2 * n) go(T, n, T, []); return best || [T];
+}
+function cups(teams, order, n, opt = {}) {
+  let at = 0; const L = cupSizes(order.length, n).flatMap((s, i) => bracket(teams, order.slice(at, at += s), { group: opt.group, third: opt.third, prefix: `C${i + 1}.` }).map(m => ({ ...m, g: i + 1 })));
+  const rank = m => m.kd === "platz3" ? 2.5 : m.kr;          // alle Runden nebeneinander, zum Schluss Bronze, Silber, Gold
+  return L.sort((a, b) => rank(b) - rank(a) || (a.kr === 2 ? b.g - a.g : a.g - b.g) || a.i - b.i).map((m, p) => ({ ...m, p }));
+}
 function koLabel(m, champions, en) {
+  if (cupOf(m)) return `${cupName(m.g, en)}: ${koLabel({ ...m, g: 0 }, champions, en)}`;
   if (m.kd === "platz3") return en ? "Third place" : "Spiel um Platz 3";
-  const L = en ? { 2: "Final", 4: "Semi-final", 8: "Quarter-final", 16: "Round of 16", 32: "Round of 32", 64: "Round of 64", 128: "Round of 128" } : { 2: "Finale", 4: "Halbfinale", 8: "Viertelfinale", 16: "Achtelfinale", 32: "Sechzehntelfinale", 64: "Runde der letzten 64", 128: "Runde der letzten 128" };
+  const L = en ? { 2: "Final", 4: "Semi-final", 8: "Quarter-final", 16: "Round of 16", 32: "Round of 32", 64: "Round of 64", 128: "Round of 128", 256: "Round of 256" } : { 2: "Finale", 4: "Halbfinale", 8: "Viertelfinale", 16: "Achtelfinale", 32: "Sechzehntelfinale", 64: "Runde der letzten 64", 128: "Runde der letzten 128", 256: "Runde der letzten 256" };
   if (m.kd === "trost") return (en ? "Consolation: " : "Trostrunde: ") + (L[m.kr] || m.kr);
   return champions && m.kr === champions ? "Playoffs" : L[m.kr] || String(m.kr);
 }
@@ -305,7 +324,12 @@ function league(teams, seeds, opponents, courts, seed) {
 function leagueCut(T) { let K = 2; while (K * 2 * 1.5 <= T) K *= 2; if (T < 3) return { direct: T, playoff: 0, size: T }; return { direct: K / 2, playoff: K, size: K * 2 }; }
 
 /* ---------------------------------------------------------------- Endstand eines KO-Baums */
+// Bei Gold, Silber, Bronze zählen die Plätze durch: Silber beginnt nach dem letzten Platz von Gold.
 function koStanding(matches) {
+  const C = [...new Set(matches.map(cupOf))].filter(Boolean).sort((a, b) => a - b); if (!C.length) return koPlaces(matches);
+  let off = 0; return C.flatMap(c => { const ms = matches.filter(m => cupOf(m) === c), L = koPlaces(ms).map(x => ({ ...x, rank: x.rank + off, cup: c })); off += new Set(ms.flatMap(m => [m.ta, m.tb]).filter(Boolean)).size; return L; });
+}
+function koPlaces(matches) {
   const ms = matches.filter(m => ["ko", "platz3", "trost"].includes(m.kd)), place = {}, W = m => m.x > m.y ? [m.ta, m.tb] : [m.tb, m.ta];
   const fin = ms.find(m => m.kd === "ko" && m.kr === 2), third = ms.find(m => m.kd === "platz3");
   if (fin && done(fin)) { const [w, l] = W(fin); place[w] = 1; place[l] = 2; }
@@ -341,15 +365,21 @@ function standing(phases, matches, players) {
 }
 
 /* ---------------------------------------------------------------- Dauer schätzen */
-function minutesPerMatch(s) { if (!s) return 15; if (s.type === "time") return (s.minutes || 12) + 3; if (s.type === "sets") return s.sets === 3 ? 75 : 35; return Math.max(8, Math.round((s.points || 21) * .57) + 3); }
-function estimate(o) {                                        // { mode, players, teams, courts, rounds, games, set, size, adv, opponents, third, consolation }
+const isPoint = s => s?.type === "race" && +s.points === 1;
+function minutesPerMatch(s) { if (!s) return 15; if (isPoint(s)) return 2; if (s.type === "time") return (s.minutes || 12) + 3; if (s.type === "sets") return s.sets === 3 ? 75 : 35; return Math.max(8, Math.round((s.points || 21) * .57) + 3); }
+function estimate(o) {                                        // { mode, players, teams, courts, rounds, games, set, size, groups, own, adv, cups, opponents, third, consolation }
   const per = minutesPerMatch(o.set), c = o.courts;
   if (isRound(o.mode)) { const cc = Math.min(c, Math.floor(o.players / 4)); if (cc < 1) return null; return { rounds: o.rounds, matches: o.rounds * cc, perPerson: o.rounds * 4 * cc / o.players, minutes: o.rounds * per }; }
   const T = o.teams ?? Math.floor(o.players / 2); if (T < 2 || c < 1) return null;
   const ko = n => { let N = 1; while (N < n) N *= 2; let t = 0, left = n - N / 2; for (let k = N / 2; k >= 1; k /= 2) { t += Math.ceil((k === N / 2 ? left : k) / c); } return { m: n - 1, w: t }; };
   let m = 0, w = 0;
   if (o.mode === "jeder") { m = T * (T - 1) / 2; w = Math.max(Math.ceil(m / c), T % 2 ? T : T - 1); }
-  else if (o.mode === "gruppen_ko") { const G = groupCount(T, o.size || 4); let g = 0, mx = 0; for (let i = 0; i < G; i++) { const s = Math.floor(T / G) + (i < T % G ? 1 : 0); g += s * (s - 1) / 2; mx = Math.max(mx, s % 2 ? s : s - 1); } const k = ko(Math.min(T, G * (o.adv || 2))); m = g + k.m + (o.third ? 1 : 0); w = Math.max(Math.ceil(g / c), mx) + k.w; }
+  else if (o.mode === "gruppen_ko") {
+    const G = o.groups || groupCount(T, o.size || 4), load = range(c).map(() => 0); let g = 0, mx = 0; for (let i = 0; i < G; i++) { const s = Math.floor(T / G) + (i < T % G ? 1 : 0), n = s * (s - 1) / 2; g += n; mx = Math.max(mx, s % 2 ? s : s - 1); for (const j of o.own?.[i] || []) load[j] += n / o.own[i].length; }
+    let km = 0, kw = 0;
+    if (o.cups > 1) { const S = cupSizes(T, o.cups), lev = {}; for (const s of S) { let N = 2; while (N < s) N *= 2; for (let r = N; r >= 2; r /= 2) lev[r] = (lev[r] || 0) + (r === N ? s - N / 2 : r / 2); if (o.third && s >= 4) lev[2] = (lev[2] || 0) + 1; } for (const n of Object.values(lev)) { km += n; kw += Math.ceil(n / c); } }
+    else { const k = ko(Math.min(T, G * (o.adv || 2))); km = k.m + (o.third ? 1 : 0); kw = k.w; }
+    m = g + km; w = (o.own ? Math.max(Math.ceil(Math.max(...load)), mx) : Math.max(Math.ceil(g / c), mx)) + kw; }
   else if (o.mode === "champions") { const g = Math.floor(T * Math.min(o.opponents || 4, T - 1) / 2), cut = leagueCut(T), k = ko(cut.direct + cut.playoff); m = g + k.m + (o.third ? 1 : 0); w = Math.ceil(g / c) + k.w; }
   else { const k = ko(T); m = k.m + (o.third ? 1 : 0); w = k.w; if (o.consolation && T > 4) { const t = ko(Math.ceil(T / 2)); m += t.m; w += Math.ceil(t.m / c); } }
   return { matches: m, minutes: w * per, perPerson: 2 * m / T };
@@ -372,13 +402,13 @@ function checkScore(s, x, y, sets, noDraw) {
 }
 const noDraw = (mode, m) => mode === "king" || ["ko", "trost", "platz3"].includes(m?.kd);
 
-/* ---------------------------------------------------------------- Namen: „Mika S.“, bei doppelten mit Startnummer */
+/* ---------------------------------------------------------------- Namen: kommen fertig gekürzt aus der Datenbank (tour_short_names), bei ganz gleichen mit Startnummer */
 function labels(players) {
-  const short = p => p.name || `${p.first_name} ${(p.last_name || "").trim().replace(/^(?:(?:von|van|vom|zu|zum|zur|de|del|di|da|dos|el|al|la|le|der|den)\s+)+/i, "").charAt(0).toUpperCase()}.`, n = {}, out = {};
+  const short = p => p.name || `${p.first_name} ${(p.last_name || "").trim().replace(/^(?:(?:von|van|vom|zu|zum|zur|de|del|di|da|dos|el|al|la|le|der|den)\s+)+/i, "").charAt(0).toUpperCase()}.`.replace(/ \.$/, ""), n = {}, out = {};
   for (const p of players) { const s = short(p).toLowerCase(); n[s] = (n[s] || 0) + 1; }
   for (const p of players) { const s = short(p); out[p.no] = n[s.toLowerCase()] > 1 ? `${s} (${p.no})` : s; }
   return out;
 }
 
-return { isRound, done, history, nextRound, ranking, table, groups, groupTables, groupCount, qualified, bracket, koLabel, league, leagueCut, koStanding, phaseStanding, leagueTable, standing, totals, makeTeams, seedTeams, teamLevel, orderQueue, roundRobin, estimate, minutesPerMatch, checkScore, noDraw, labels, gamesOf, rng, lot };
+return { isRound, isKo, isPoint, cups, cupSizes, cupName, cupOf, snake, done, history, nextRound, ranking, table, groups, groupTables, groupCount, qualified, bracket, koLabel, league, leagueCut, koStanding, phaseStanding, leagueTable, standing, totals, makeTeams, seedTeams, teamLevel, orderQueue, roundRobin, estimate, minutesPerMatch, checkScore, noDraw, labels, gamesOf, rng, lot };
 });

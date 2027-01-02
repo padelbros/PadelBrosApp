@@ -56,7 +56,7 @@ A second, free Supabase project with the same structure as live and **fake data 
 | `.env.test` | Test project URL, anon key, DB connection string, your email. **Never committed.** Template: `.env.test.example` |
 | `scripts/test-db.sh` | `migrate` (run new migrations on the test DB), `seed` (load fake data), `reset` (wipe data + seed), `test` (check the tournament rules), `psql` (SQL shell). Refuses to run against live. |
 | `supabase/test/seed.sql` | The fake data: 3 teams, 16 people, sessions, an absence with an applicant, tasks, an event, two months of shifts (some open). Your email from `.env.test` becomes super admin, planner and staff. |
-| `supabase/test/tournaments_test.sql`, `tournaments_play_test.sql` | Rules of the tournament feature: what guests may do, waiting list, name lists, check-in, scores, knockout, helper link. Rolled back at the end. |
+| `supabase/test/tournaments*_test.sql` | Rules of the tournament feature: what guests may do, waiting list, names, check-in, scores, groups, schedule, knockout, helper link. Rolled back at the end. |
 | `supabase/test/overrides.sql` | Test-only fixes applied after migrations (push trigger points at the test project, not live). |
 | `scripts/test-login.sh` | Login without email: `scripts/test-login.sh` (you) or `scripts/test-login.sh lena` (any test person). Prints a code and a link. Needs `TEST_SUPABASE_SECRET_KEY` in `.env.test`. |
 | `scripts/dev-server.py` | Serves `app/` locally and the guest page at `/turnier/`. Default: test DB on :8000. `--live`: live DB on :8001. Doesn't modify `app/`. |
@@ -72,17 +72,17 @@ Push notifications are switched off in test mode (`send-push` isn't deployed to 
 
 ## Turniere
 
-Sign-up by link or QR code, waiting list, name lists for companies, check-in, draws, scores, rankings, knockout,
-projector view, finals for big tournament days, winners' image and statistics.
-Formats: Americano, Mexicano, King of the Court, groups + knockout, knockout, Champions League format, round robin.
+Name fields by number of players, one QR code where players tap their name, optional sign-up by link, waiting list,
+name lists for companies, check-in, draws, scores, rankings, knockout, projector view, finals for big tournament days, winners' image and statistics.
+Formats: Americano, Mexicano, King of the Court, groups + knockout, knockout, One Point Challenge, Champions League format, round robin.
 
 | Who | Where | Can do |
 |---|---|---|
-| Managers, admins | App → Turniere | Everything: create, edit, copy, delete, templates, name lists, courts, sponsor logo, helper access |
+| Managers, admins | App → Turniere | Everything: create, edit, copy, delete, enter names, templates, name lists, courts, sponsor logo, helper access |
 | Staff | App → Turniere | Run a tournament (start, scores, next round), see participants, check in, mark as paid |
 | Helpers without the app | `turnier/leitung.html#h=…` + PIN | Run this one tournament. No contact details, ends one day after the event |
-| Guests | Guest page (`turnier/`) | Sign up, change or cancel their own entry, check in, see their court, report and confirm scores |
-| Projector | `turnier/beamer.html?e=…` | Shows sign-up code, courts, ranking, bracket and winners by itself. Move the mouse for settings |
+| Guests | Guest page (`turnier/`) | Tap their name (that checks them in), see their court, report and confirm scores. If switched on: sign up, change or cancel their own entry |
+| Projector | `turnier/beamer.html?e=…` | Shows the QR code, courts, ranking, bracket and winners by itself. Move the mouse for settings |
 
 | File | What |
 |---|---|
@@ -96,13 +96,32 @@ Formats: Americano, Mexicano, King of the Court, groups + knockout, knockout, Ch
 teams report something different, the match is marked and staff decide. Staff can correct a score until the next
 knockout match has one.
 
+**How players get in:** there is one QR code per event. Names are visible and can be picked from 24 hours before the
+start until 12 hours after the end, tapping one checks the player in from 3 hours before. There is no password, so
+anyone with the code can pick any name. That's why a picked name can only play and report scores. Changing, cancelling
+and contact details need the personal link from the sign-up. Self sign-up is a switch per event and off by default.
+
+**Names:** the first name is enough. If a first name appears twice in an event, letters of the last name are added
+("Mika S."). The statistics recognise people across events by their full name, so they're only reliable with last names.
+
+**Groups:** you choose the number of groups, assign teams by hand or by draw, and give each group its own court
+(`tour_matches.courts`, empty means any court). Afterwards either the best teams play a knockout, or everyone plays on
+in gold, silver and bronze (knockout matches with `grp` 1, 2, 3). "Spielplan ändern" changes courts and order while
+the tournament is running (`tour_plan`).
+
+**One Point Challenge:** a knockout where every match is a single point (`onepoint`, scoring "race" to 1), in pairs or alone.
+
+**Playtomic level:** off by default, a switch per tournament (`use_level`). Only staff and helpers see levels.
+
 **Rules to keep**
 - Tournament guests are never rows in `players`, and they have no login. A login would let them register in the app.
 - Guests have no rights on any table. They can call exactly the functions listed at the end of
-  `supabase/migrations/20261230150000_tournaments_play.sql`. The ones for running a tournament also need a helper key.
+  `supabase/migrations/20261230150000_tournaments_play.sql`, plus `tour_pick` and `tour_plan`, minus `tour_login` and
+  `tour_list_teams` (`20270102170000_tournaments_names.sql`, `20270102190000_tournaments_brackets.sql`). The ones for running a tournament also need a helper key.
 - New database functions are callable by everyone by default. Every new `tour_` function needs its own
   `revoke` / `grant`. `scripts/test-db.sh test` fails if a guest can call too much.
-- Phones and the projector only get first name and first letter of the last name, never levels or contact details.
+- Phones and the projector get the first name and at most 4 letters of the last name, never contact details.
+- The old columns `level_min` and `level_max` aren't used anymore and stay empty.
 - Contact details are deleted 30 days after the event, names after 2 years (`tour_cleanup()`, runs every night).
 
 **One-time setup of the guest page** (after the first merge)

@@ -66,7 +66,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:2px soli
 .opt i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #8E8780;margin-top:1px}
 .opt b{display:block;font-family:var(--cond);font-weight:700;font-size:20px;line-height:1.15;color:var(--ink)}
 .opt small{display:block;font-size:15.5px;color:var(--muted)}
-.opt .fit{color:var(--ok);font-weight:600}.opt .nofit{color:var(--need);font-weight:600}
 .opt[aria-checked=true]{border-color:var(--orange);background:var(--pill);box-shadow:inset 0 0 0 1px var(--orange)}
 .opt[aria-checked=true] i{border:7px solid var(--orange)}
 .opt:disabled{opacity:.5;cursor:default}
@@ -80,8 +79,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:2px soli
 .info{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0 0}
 .tick{border:2px solid var(--ink);border-radius:20px;margin-top:18px;overflow:hidden}
 .tick .a{display:flex;gap:16px;align-items:center;padding:16px 18px}
-.tick .no{font-family:var(--display);font-weight:800;font-size:58px;line-height:.9;letter-spacing:-.04em;color:var(--orange);min-width:64px;text-align:center}
-.tick .no small{display:block;font-family:var(--cond);font-size:14px;letter-spacing:0;color:var(--muted);font-weight:600;margin-bottom:6px;line-height:1}
 .tick .who{min-width:0;flex:1}
 .tick .who b{display:block;font-family:var(--cond);font-weight:700;font-size:25px;line-height:1.1;color:var(--ink);overflow-wrap:anywhere}
 .tick .who span{display:block;font-size:16px;margin-top:3px}
@@ -89,13 +86,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:2px soli
 .tick .st.wait{background:var(--ink)}.tick .st.off{background:#77706A}
 .tick .b{border-top:1.5px dashed #B9B3AD;padding:10px 18px 12px;font-size:16px}
 .tick .b .row{display:flex;flex-wrap:wrap;gap:0 20px}
-.lrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 74px 44px;gap:8px;align-items:center;margin-top:8px}
-.lrow.g{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 66px 78px 44px}
-.lrow input,.lrow select{padding:8px 10px;font-size:16px;min-height:48px}
-.lrow button{border:0;background:none;font-size:20px;min-height:44px;color:var(--muted)}
-.lhead{font-family:var(--cond);font-weight:700;font-size:16px;color:var(--muted);margin-top:18px}
-@media (max-width:460px){.lrow,.lrow.g{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;border-bottom:1px solid var(--line);padding-bottom:10px}
-  .lrow .lv{grid-column:1}.lrow .ge{grid-column:2}.lrow button{grid-column:3;grid-row:1}.lhead{display:none!important}}
+.lrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.lrow b{text-align:right;font-family:var(--cond);font-size:17px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lrow input{min-height:50px}.lrow .seg{flex-wrap:nowrap;gap:4px}.lrow .seg button{min-width:46px;padding:6px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:12px}
+.names button{min-height:56px;border:1.5px solid #B9B3AD;border-radius:14px;background:#fff;padding:8px 14px;text-align:left;font-family:var(--cond);font-weight:700;font-size:21px;line-height:1.1;color:var(--ink);overflow-wrap:anywhere}
+.names button[aria-pressed=true]{border-color:var(--orange);background:var(--pill);box-shadow:inset 0 0 0 1px var(--orange)}
+.sure{position:sticky;bottom:0;padding:10px 0 14px;background:linear-gradient(rgba(255,255,255,0),#fff 22%)}.sure .go{margin:0}
 .me{border:2px solid var(--orange);border-radius:20px;padding:16px 18px;margin-top:18px;background:#fff}
 .me h3{font-size:19px;color:var(--muted)}
 .me .big{font-family:var(--display);font-weight:800;font-size:clamp(38px,11vw,54px);line-height:1;letter-spacing:-.03em;color:var(--ink);margin:4px 0 8px;overflow-wrap:anywhere}
@@ -145,125 +142,115 @@ async function rpc(fn, args) {
   return d;
 }
 const ERR = [[/schon eingetragen/, m => m.replace(/ ist für .*/, "") + " is already signed up for this tournament."], [/Anmeldung ist geschlossen/, "Sign-up is closed."], [/stimme zu/, "Please agree that the name is shown at the tournament."],
-  [/Vor- und Nachnamen/, "Please enter first and last name."], [/zu lang/, "That's too long."], [/nur den Namen/, "Please enter only the name, without special characters or links."], [/zwischen 0 und 7/, "The level must be between 0 and 7, for example 2.4."],
-  [/das Playtomic-Level/, "Please enter the Playtomic level."], [/nur für Damen/, "This tournament is for women only."], [/nur für Herren/, "This tournament is for men only."], [/Beim Mixed bitte/, "For mixed, please say whether you play as a woman or a man."],
+  [/einen Vornamen/, "Please enter a first name."], [/zu lang/, "That's too long."], [/nur den Namen/, "Please enter only the name, without special characters or links."],
+  [/Deinen Namen kannst du/, "You can pick your name on the day of the tournament."], [/Diesen Namen gibt es/, "This name isn't on the list any more. Please reload the page."], [/nur für Damen/, "This tournament is for women only."], [/nur für Herren/, "This tournament is for men only."], [/Beim Mixed bitte/, "For mixed, please say whether you play as a woman or a man."],
   [/Beim Mixed sind es höchstens (\d+)/, m => `For mixed the limit is ${m.match(/\d+/)[0]} women and ${m.match(/\d+/)[0]} men.`], [/Warteliste sind voll/, "The tournament and the waiting list are full."], [/sehr viele an/, "Lots of people are signing up right now. Please try again in a minute."],
-  [/Turnier läuft schon/, "This tournament has already started. Please talk to the organisers."], [/nicht mehr ändern/, "This can't be changed any more. Please talk to the organisers."], [/am Turniertag/, "Check-in opens on the day of the tournament."], [/QR-Code in der Halle/, "Please scan the QR code at the venue."],
+  [/Turnier läuft schon/, "This tournament has already started. Please talk to the organisers."], [/nicht mehr ändern/, "This can't be changed any more. Please talk to the organisers."], [/3 Stunden vor/, "Check-in opens 3 hours before the start."],
   [/noch auf der Warteliste/, "You're still on the waiting list. Please talk to the organisers."], [/Du bist abgemeldet/, "You have signed off. Please talk to the organisers."], [/inzwischen geändert/, "Someone else has changed the list. Please reload the page."], [/Liste ist geschlossen/, "The list is closed. Please contact PadelBros."],
   [/alle Personen einverstanden/, "Please confirm that everyone on the list agrees."], [/nur (\d+) Plätze/, m => `This list only has ${m.match(/\d+/)[0]} spots.`], [/schon eingecheckt/, "People who are already checked in can't be removed from the list."], [/steht schon fest/, "This score is already final. Please talk to the organisers."], [/nicht dein Spiel/, "This isn't your match."], [/andere Team muss/, "The other team has to confirm the score."], [/nichts zu bestätigen/, "There's nothing to confirm right now."],
-  [/Unentschieden geht/, "No draws here. Play a deciding point."], [/Zusammen müssen es (\d+)/, m => `Both scores must add up to ${m.match(/\d+/)[0]}.`], [/bis ein Team (\d+)/, m => `Play until one team has ${m.match(/\d+/)[0]} points.`], [/Satz|Sätze/, "These sets aren't possible. Please check the numbers."], [/gibt es nicht/, "This doesn't exist any more. Please reload the page."]];
+  [/zwischen 0 und 7/, "The level must be between 0 and 7, for example 2.4."], [/Unentschieden geht/, "No draws here. Play a deciding point."], [/Zusammen müssen es (\d+)/, m => `Both scores must add up to ${m.match(/\d+/)[0]}.`], [/bis ein Team (\d+)/, m => `Play until one team has ${m.match(/\d+/)[0]} points.`], [/Satz|Sätze/, "These sets aren't possible. Please check the numbers."], [/gibt es nicht/, "This doesn't exist any more. Please reload the page."]];
 const errText = m => { if (!EN) return m; for (const [re, x] of ERR) if (re.test(m)) return typeof x === "string" ? x : x(m); return m; };
 
 /* ------------------------------------------------------------ Texte */
 const TZ = "Europe/Berlin", fmt = (d, o) => new Intl.DateTimeFormat(EN ? "en-GB" : "de-DE", { timeZone: TZ, ...o }).format(new Date(d));
 const fDay = d => fmt(d, { weekday: "long", day: "numeric", month: "long" }), fTime = d => fmt(d, { hour: "2-digit", minute: "2-digit" }) + t(" Uhr", "");
 const dayKey = d => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(d));
-const num = v => v == null ? "" : EN ? String(Number(v)) : String(Number(v)).replace(".", ",");
 const CAT = () => ({ damen: t("Damen", "Women"), herren: t("Herren", "Men"), mixed: "Mixed", offen: t("Offen für alle", "Open to all") });
-const MODE = () => ({ americano: "Americano", mexicano: "Mexicano", king: "King of the Court", gruppen_ko: t("Gruppen + KO", "Groups + knockout"), ko: t("KO mit Trostrunde", "Knockout with consolation"), champions: t("Champions-League-Modus", "Champions League format"), jeder: t("Jeder gegen jeden", "Round robin") });
-function levelText(x) {
-  const a = x.level_min, b = x.level_max;
-  if (a == null && b == null) return t("alle Level", "all levels");
-  if (a == null) return t(`Level unter ${num(b)}`, `level under ${num(b)}`);
-  if (b == null) return t(`Level ab ${num(a)}`, `level ${num(a)} and up`);
-  return t(`Level ${num(a)} bis unter ${num(b)}`, `level ${num(a)} to under ${num(b)}`);
-}
-const tName = x => `${CAT()[x.category]}, ${levelText(x)}`;
-const lvl = v => { const s = String(v ?? "").trim().replace(",", "."); return /^\d(\.\d{1,2})?$/.test(s) && +s <= 7 ? +s : null; };
-const inRange = (x, l) => (x.level_min == null || l >= +x.level_min) && (x.level_max == null || l < +x.level_max);
+const MODE = () => ({ americano: "Americano", mexicano: "Mexicano", king: "King of the Court", gruppen_ko: t("Gruppen + KO", "Groups + knockout"), ko: t("KO mit Trostrunde", "Knockout with consolation"), onepoint: "One Point Challenge", champions: t("Champions-League-Modus", "Champions League format"), jeder: t("Jeder gegen jeden", "Round robin") });
+const tName = x => x.label ? (x.category === "offen" ? x.label : `${x.label}, ${CAT()[x.category]}`) : CAT()[x.category];
+const full = p => [p.first_name, p.last_name].filter(Boolean).join(" ");
 
 /* ------------------------------------------------------------ Eigene Anmeldungen auf diesem Handy */
 const MEM = [];                                             // falls der Browser nichts speichern darf (privater Modus)
 const mine = () => { const L = (store.get("pbt-entries") || []).filter(x => x && /^[0-9a-f-]{36}$/.test(x.t)); return L.concat(MEM.filter(m => !L.some(x => x.t === m.t))); };
 function remember(cards) { for (const c of cards) MEM.push({ t: c.token, s: c.event.slug }); const L = mine(); for (const c of cards) if (!L.some(x => x.t === c.token)) L.push({ t: c.token, s: c.event.slug }); store.set("pbt-entries", L.slice(-40)); }
-const url = new URL(location.href), hall = url.searchParams.get("c"); let slug = url.searchParams.get("e");
-const S = { ev: null, cards: [], people: [], consent: false, contact: "", edit: null, loginOpen: false, list: null, rows: null, dirty: false };
-const person = () => ({ first_name: "", last_name: "", gender: "", level: "", tournament_id: "", picked: false, help: false, solo: false, pf: "", pl: "", pv: "", pg: "" });
+const forget = k => { MEM.splice(0, MEM.length, ...MEM.filter(x => x.t !== k)); store.set("pbt-entries", (store.get("pbt-entries") || []).filter(x => x?.t !== k)); };
+const url = new URL(location.href); let slug = url.searchParams.get("e");
+const S = { ev: null, cards: [], people: [], contact: "", edit: null, who: false, wq: "", wno: null, list: null, rows: null, dirty: false };
+const person = () => ({ name: "", gender: "", level: "", tournament_id: "", solo: false, mate: "" });
 const hero = (title, sub) => `<div class="hero"><div><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ""}</div></div>`;
 
-/* ------------------------------------------------------------ Karte einer Anmeldung */
+/* ------------------------------------------------------------ Karte: wer dieses Handy benutzt */
+const near = x => Date.now() > new Date(x.starts_at).getTime() - 3 * 36e5;      // ab 3 Stunden vor dem Start kann man einchecken
 function ticket(c) {
-  const wait = c.status === "warteliste", off = c.status === "abgemeldet", past = c.event.status !== "geplant", today = dayKey(c.event.starts_at) <= dayKey(new Date());
+  const wait = c.status === "warteliste", off = c.status === "abgemeldet", past = c.event.status !== "geplant", x = c.tournament;
+  const no = c.picked ? `<button class="txt" data-a="forget" data-t="${c.token}">${t("Das bin ich nicht", "That's not me")}</button>` : "";
+  if (D?.T.some(y => y.id === x.id && y.ph)) return no || S.cards.length > 1 ? `<div class="row2" style="margin-top:12px"><span>${t("Auf diesem Handy", "On this phone")}: <b>${esc(full(c))}</b></span>${no}</div>` : "";
   const st = c.event.status === "abgesagt" ? t("Das Turnier ist abgesagt", "The tournament is cancelled") : off ? t("Abgemeldet", "Signed off") : wait ? t(`Warteliste, Platz ${c.wait_pos}`, `Waiting list, no. ${c.wait_pos}`) : c.checked_in ? t("Eingecheckt ✓", "Checked in ✓") : t("Du bist dabei ✓", "You're in ✓");
   if (S.edit === c.token) return `<div class="tick"><div class="b" style="border:0">
-      <div class="two"><label class="f"><span>${t("Vorname", "First name")}</span><input id="ed-f" maxlength="40" value="${esc(c.first_name)}"></label><label class="f"><span>${t("Nachname", "Last name")}</span><input id="ed-l" maxlength="40" value="${esc(c.last_name)}"></label></div>
-      <label class="f"><span>${t("Playtomic-Level", "Playtomic level")}</span><input id="ed-v" inputmode="decimal" maxlength="4" value="${num(c.level)}"></label>
-      <label class="f"><span>${t("Handynummer oder E-Mail (freiwillig)", "Phone or email (optional)")}</span><input id="ed-c" maxlength="120" value="${esc(c.contact || "")}"></label>
+      <label class="f"><span>${t("Name", "Name")}</span><input id="ed-n" maxlength="81" value="${esc(full(c))}"></label>
+      <label class="f"><span>${t("Handynummer (freiwillig)", "Phone number (optional)")}</span><input id="ed-c" maxlength="120" value="${esc(c.contact || "")}"></label>
       <p class="err hidden" id="ed-err" role="alert"></p>
       <button class="go" data-a="save" data-t="${c.token}">${t("Speichern", "Save")}</button><button class="txt" data-a="noedit">${t("Abbrechen", "Cancel")}</button></div></div>`;
-  return `<div class="tick"><div class="a"><div class="no"><small>${t("Startnr.", "Start no.")}</small>${c.start_no}</div>
-      <div class="who"><b>${esc(c.first_name)} ${esc(c.last_name)}</b><span>${esc(tName(c.tournament))}</span>${c.partner ? `<span>${t("mit", "with")} ${esc(c.partner)}</span>` : ""}<span>${fDay(c.tournament.starts_at)}, ${fTime(c.tournament.starts_at)}</span></div></div>
+  return `<div class="tick"><div class="a"><div class="who"><b>${esc(full(c))}</b>${S.ev?.tournaments.length > 1 || x.label ? `<span>${esc(tName(x))}</span>` : ""}${c.partner ? `<span>${t("mit", "with")} ${esc(c.partner)}</span>` : ""}<span>${fDay(x.starts_at)}, ${fTime(x.starts_at)}</span></div></div>
     <div class="st${off || past ? " off" : wait ? " wait" : ""}">${st}</div>
-    ${off || past ? "" : `<div class="b">${hall && today && !wait && !c.checked_in ? `<button class="go" style="margin:4px 0 10px" data-a="here" data-t="${c.token}">${t("Ich bin da", "I'm here")}</button>` : ""}
-      ${wait ? `<p>${t("Wird ein Platz frei, rückst du automatisch nach. Schau hier wieder vorbei.", "If a spot opens up you move up automatically. Check back here.")}</p>` : ""}
-      ${c.checked_in ? "" : `<p>${t("Anderes Handy? Startnummer", "Other phone? Start number")} ${c.start_no}, Code <b>${esc(c.code)}</b></p>`}
-      <div class="row">${c.checked_in ? "" : `<button class="txt" data-a="edit" data-t="${c.token}">${t("Ändern", "Edit")}</button>`}<button class="txt" data-a="copy" data-t="${c.token}">${t("Meinen Link kopieren", "Copy my link")}</button>
-      <button class="txt" data-a="off" data-t="${c.token}">${S.sure === c.token ? t("Wirklich abmelden?", "Really sign off?") : t("Abmelden", "Sign off")}</button></div></div>`}</div>`;
+    ${off || past ? "" : `<div class="b">${near(x) && !wait && !c.checked_in ? `<button class="go" style="margin:4px 0 10px" data-a="here" data-t="${c.token}">${t("Ich bin da", "I'm here")}</button>` : ""}
+      <p>${wait ? t("Wird ein Platz frei, rückst du automatisch nach. Schau hier wieder vorbei.", "If a spot opens up you move up automatically. Check back here.") : t("Sobald ausgelost ist, steht hier dein Feld. Lass die Seite einfach offen.", "Your court shows up here once the draw is done. Just keep this page open.")}</p>
+      <div class="row">${no}${c.picked ? "" : `${c.checked_in ? "" : `<button class="txt" data-a="edit" data-t="${c.token}">${t("Ändern", "Edit")}</button>`}<button class="txt" data-a="copy" data-t="${c.token}">${t("Meinen Link kopieren", "Copy my link")}</button>
+      <button class="txt" data-a="off" data-t="${c.token}">${S.sure === c.token ? t("Wirklich abmelden?", "Really sign off?") : t("Abmelden", "Sign off")}</button>`}</div></div>`}</div>`;
 }
-function drawMine() {
-  const el = $("#mine"); if (!el) return;
-  el.innerHTML = S.cards.length ? `<h2>${S.cards.length > 1 ? t("Deine Anmeldungen", "Your sign-ups") : t("Deine Anmeldung", "Your sign-up")}</h2>${S.fresh ? `<p>${t("Geschafft. Dieses Handy merkt sich die Anmeldung. Speichere dir zur Sicherheit deinen Link.", "Done. This phone remembers your sign-up. Save your link to be safe.")}</p>` : ""}${S.cards.map(ticket).join("")}` : "";
+function drawMine() { const el = $("#mine"); if (el) el.innerHTML = S.cards.map(ticket).join(""); }
+
+/* ------------------------------------------------------------ Wer bist du? Name aus der Liste antippen */
+const pickList = () => (S.ev.names || []).filter(n => !S.cards.some(c => c.start_no === n.no));
+function whoNames() {
+  const q = S.wq.trim().toLowerCase(), L = pickList().filter(n => !q || n.n.toLowerCase().includes(q)), T = S.ev.tournaments;
+  const grid = L => `<div class="names">${L.map(n => `<button type="button" data-a="name" data-no="${n.no}" aria-pressed="${S.wno === n.no}">${esc(L.some(o => o !== n && o.n === n.n && o.t === n.t) ? `${n.n} (${n.no})` : n.n)}</button>`).join("")}</div>`;
+  if (!L.length) return `<p>${t("Kein Name gefunden.", "No name found.")}</p>`;
+  return T.length > 1 ? T.map(x => { const M = L.filter(n => n.t === x.id); return M.length ? `<h3 style="margin-top:20px">${esc(tName(x))}</h3>${grid(M)}` : ""; }).join("") : grid(L);
 }
+function drawWho() {
+  const el = $("#who"), ev = S.ev; if (!el) return; const L = ev.status === "geplant" ? pickList() : [], own = S.cards.length, sel = L.find(n => n.no === S.wno); if (!sel) S.wno = null;
+  if (ev.status !== "geplant" || S.more) { el.innerHTML = ""; return; }
+  if (!ev.pick) { el.innerHTML = own || ev.open ? "" : `<div class="info"><h3>${t("Am Turniertag geht es hier los", "It starts here on the day")}</h3><p>${t("Dann wählst du hier deinen Namen aus und siehst dein Feld.", "Then you pick your name here and see your court.")}</p></div>`; return; }
+  if (own && !S.who) { el.innerHTML = L.length ? `<p><button class="txt" data-a="who">${t("Noch jemand auf diesem Handy", "Someone else on this phone")}</button></p>` : ""; return; }
+  if (!L.length) { el.innerHTML = own || ev.open ? "" : `<div class="info"><h3>${t("Noch keine Namen", "No names yet")}</h3><p>${t("Die Turnierleitung trägt sie gerade ein. Schau gleich noch einmal.", "The organisers are adding them. Check again in a moment.")}</p></div>`; return; }
+  const f = document.activeElement?.id === "wq"; if (f && $("#wl")) { $("#wl").innerHTML = whoNames(); return; }
+  el.innerHTML = `<h2>${own ? t("Wer spielt noch mit?", "Who else is playing?") : t("Wer bist du?", "Who are you?")}</h2><p class="hint">${t("Tippe deinen Namen an.", "Tap your name.")}</p>
+    ${L.length > 12 ? `<label class="f"><input id="wq" placeholder="${t("Name suchen", "Search name")}" aria-label="${t("Name suchen", "Search name")}" autocomplete="off" value="${esc(S.wq)}"></label>` : ""}<div id="wl">${whoNames()}</div>
+    <p class="err hidden" id="wh-err" role="alert"></p><div class="sure" id="ws">${sure(sel)}</div>`;
+}
+const sure = n => n ? `<button class="go" data-a="itsme" data-no="${n.no}">${t("Ich bin", "I'm")} ${esc(n.n)}</button>` : "";
 
 /* ------------------------------------------------------------ Anmeldeseite */
-function fitsPerson(x, p) {                                 // null = noch offen, sonst true/false
-  if ((x.category === "damen" && p.gender === "m") || (x.category === "herren" && p.gender === "w")) return false;
-  const l = lvl(p.level); return l === null ? null : inRange(x, l);
-}
 const freeFor = (x, p) => x.category === "mixed" && p.gender ? (p.gender === "w" ? x.free_w : x.free_m) : x.free;
-const askGender = () => S.ev.tournaments.some(x => x.category !== "offen");
-function autoPick(p) {
-  const T = S.ev.tournaments; if (T.length === 1) { p.tournament_id = T[0].id; return; }
-  if (p.picked) return;
-  const ok = T.filter(x => x.joinable !== false && fitsPerson(x, p) === true && (x.category === "offen" || p.gender));
-  p.tournament_id = (ok.find(x => freeFor(x, p) > 0) || ok[0])?.id || "";
-}
 function seats(x, p) {
   if (x.joinable === false) return t("läuft schon", "already started");
   const f = freeFor(x, p);
   return f > 0 ? t(`noch ${f} ${f === 1 ? "Platz" : "Plätze"} frei`, `${f} ${f === 1 ? "spot" : "spots"} left`) : t(`voll, Warteliste${+x.waiting ? ` (${x.waiting})` : ""}`, `full, waiting list${+x.waiting ? ` (${x.waiting})` : ""}`);
 }
 function options(p, i) {
-  const T = S.ev.tournaments;
-  if (T.length === 1) return "";
-  return `<div class="f" role="radiogroup" aria-label="${t("Turnier", "Tournament")}"><span>${t("Welches Turnier?", "Which tournament?")}</span>${T.map(x => {
-    const f = fitsPerson(x, p), wrong = x.joinable === false || (x.category === "damen" && p.gender === "m") || (x.category === "herren" && p.gender === "w");
-    return `<button type="button" class="opt" role="radio" aria-checked="${p.tournament_id === x.id}" data-a="pick" data-i="${i}" data-t="${x.id}" ${wrong ? "disabled" : ""}><i></i><span><b>${esc(tName(x))}</b>
-      <small>${fTime(x.starts_at)}, ${MODE()[x.mode]}, ${seats(x, p)}</small>${f === true ? `<small class="fit">${t("Passt zu deinem Level", "Fits your level")}</small>` : f === false && !wrong ? `<small class="nofit">${t("Passt nicht zu deinem Level", "Doesn't fit your level")}</small>` : ""}</span></button>`; }).join("")}</div>`;
-}
-const STEP = () => [[t("Neu dabei", "Just starting"), "1"], [t("Kann Ballwechsel spielen", "Can keep a rally"), "2,5"], [t("Spiele regelmäßig", "Play regularly"), "3,5"], [t("Spiele Turniere", "Play tournaments"), "4,5"]];
-function personHtml(p, i) {
-  const many = S.people.length > 1, id = k => `p${i}-${k}`;
-  return `<section class="person" data-i="${i}">${many ? `<header><h3>${i ? t(`Person ${i + 1}`, `Person ${i + 1}`) : t("Du", "You")}</h3>${i ? `<button type="button" class="txt" data-a="del" data-i="${i}">${t("Entfernen", "Remove")}</button>` : ""}</header>` : ""}
-    <div class="two"><label class="f"><span>${t("Vorname", "First name")}</span><input id="${id("f")}" data-k="first_name" maxlength="40" autocomplete="${i ? "off" : "given-name"}" value="${esc(p.first_name)}"></label>
-      <label class="f"><span>${t("Nachname", "Last name")}</span><input id="${id("l")}" data-k="last_name" maxlength="40" autocomplete="${i ? "off" : "family-name"}" value="${esc(p.last_name)}"></label></div>
-    ${askGender() ? `<div class="f"><span>${i ? t("Spielt als", "Plays as") : t("Ich spiele als", "I play as")}</span><div class="seg"><button type="button" aria-pressed="${p.gender === "w"}" data-a="gender" data-i="${i}" data-v="w">${t("Frau", "Woman")}</button><button type="button" aria-pressed="${p.gender === "m"}" data-a="gender" data-i="${i}" data-v="m">${t("Mann", "Man")}</button></div></div>` : ""}
-    <label class="f"><span>${t("Playtomic-Level", "Playtomic level")}</span><input id="${id("v")}" data-k="level" inputmode="decimal" maxlength="4" placeholder="${t("z. B. 2,4", "e.g. 2.4")}" value="${esc(p.level)}"></label>
-    ${p.help ? `<p class="hint">${t("Was passt am besten? Wir tragen einen ungefähren Wert ein.", "What fits best? We'll fill in a rough value.")}</p><div class="seg">${STEP().map(([l, v]) => `<button type="button" data-a="guess" data-i="${i}" data-v="${v}">${l}</button>`).join("")}</div>`
-      : `<button type="button" class="txt" data-a="help" data-i="${i}">${t("Kein Playtomic-Level?", "No Playtomic level?")}</button>`}
-    <div data-opts="${i}">${options(p, i)}</div><div data-mate="${i}">${mateHtml(p, i)}</div></section>`;
+  const T = S.ev.tournaments; if (T.length === 1) { p.tournament_id = T[0].id; return ""; }
+  return `<div class="f" role="radiogroup" aria-label="${t("Turnier", "Tournament")}"><span>${t("Welches Turnier?", "Which tournament?")}</span>${T.map(x => `<button type="button" class="opt" role="radio" aria-checked="${p.tournament_id === x.id}" data-a="pick" data-i="${i}" data-t="${x.id}" ${x.joinable === false ? "disabled" : ""}><i></i><span><b>${esc(tName(x))}</b>
+      <small>${fTime(x.starts_at)}, ${MODE()[x.mode]}, ${seats(x, p)}</small></span></button>`).join("")}</div>`;
 }
 const tourOf = p => S.ev.tournaments.find(x => x.id === p.tournament_id);
-function mateHtml(p, i) {                                   // feste Teams: Partner gleich mit anmelden
-  const x = tourOf(p); if (x?.partner !== "fest") return "";
-  const b = (v, l) => `<button type="button" data-a="solo" data-i="${i}" data-v="${v}" aria-pressed="${p.solo === (v === "1")}">${l}</button>`;
-  return `<div class="f"><span>${t("Bei diesem Turnier bleiben die Teams zusammen", "Teams stay together in this tournament")}</span><div class="seg">${b("0", t("Partner eintragen", "Add my partner"))}${b("1", t("Ich habe noch keinen Partner", "I don't have a partner yet"))}</div></div>
-    ${p.solo ? `<p class="hint">${t("Wir suchen vor Ort jemanden für dich.", "We'll find someone for you at the venue.")}</p>` : `<div class="two"><label class="f"><span>${t("Vorname Partner", "Partner's first name")}</span><input id="p${i}-pf" data-k="pf" maxlength="40" autocomplete="off" value="${esc(p.pf)}"></label><label class="f"><span>${t("Nachname Partner", "Partner's last name")}</span><input id="p${i}-pl" data-k="pl" maxlength="40" autocomplete="off" value="${esc(p.pl)}"></label>
-      <label class="f"><span>${t("Playtomic-Level Partner", "Partner's level")}</span><input id="p${i}-pv" data-k="pv" inputmode="decimal" maxlength="4" value="${esc(p.pv)}"></label></div>`}`;
+function extraHtml(p, i) {                                  // Mixed: Frau oder Mann. Feste Teams: Partner gleich mit anmelden.
+  const x = tourOf(p); if (!x) return "";
+  const lv = x.use_level ? `<label class="f"><span>${t("Playtomic-Level (freiwillig)", "Playtomic level (optional)")}</span><input id="p${i}-l" data-k="level" inputmode="decimal" maxlength="4" placeholder="${t("z. B. 2,4", "e.g. 2.4")}" value="${esc(p.level)}"></label>` : "";
+  const g = x.category === "mixed" ? `<div class="f"><span>${i ? t("Spielt als", "Plays as") : t("Ich spiele als", "I play as")}</span><div class="seg"><button type="button" aria-pressed="${p.gender === "w"}" data-a="gender" data-i="${i}" data-v="w">${t("Frau", "Woman")}</button><button type="button" aria-pressed="${p.gender === "m"}" data-a="gender" data-i="${i}" data-v="m">${t("Mann", "Man")}</button></div></div>` : "";
+  if (x.partner !== "fest") return g + lv;
+  return `${g}${lv}${p.solo ? `<p class="hint">${t("Wir suchen vor Ort jemanden für dich.", "We'll find someone for you at the venue.")} <button type="button" class="txt" data-a="solo" data-i="${i}" data-v="0">${t("Doch mit Partner", "Add a partner after all")}</button></p>`
+    : `<label class="f"><span>${t("Name deines Partners", "Your partner's name")}</span><input id="p${i}-m" data-k="mate" maxlength="81" autocomplete="off" value="${esc(p.mate)}"></label><button type="button" class="txt" data-a="solo" data-i="${i}" data-v="1">${t("Ich habe noch keinen Partner", "I don't have a partner yet")}</button>`}`;
 }
-const redraw = i => { const p = S.people[i]; $(`[data-opts="${i}"]`).innerHTML = options(p, i); $(`[data-mate="${i}"]`).innerHTML = mateHtml(p, i); };
+function personHtml(p, i) {
+  const many = S.people.length > 1, opts = options(p, i);
+  return `<section class="person" data-i="${i}">${many ? `<header><h3>${i ? `Person ${i + 1}` : t("Du", "You")}</h3>${i ? `<button type="button" class="txt" data-a="del" data-i="${i}">${t("Entfernen", "Remove")}</button>` : ""}</header>` : ""}
+    <label class="f"><span>${i ? t("Name", "Name") : t("Dein Name", "Your name")}</span><input id="p${i}-n" data-k="name" maxlength="81" autocomplete="${i ? "off" : "name"}" placeholder="${t("Der Vorname reicht", "First name is enough")}" value="${esc(p.name)}"></label>
+    <div data-opts="${i}">${opts}</div><div data-extra="${i}">${extraHtml(p, i)}</div></section>`;
+}
+const redraw = i => { const p = S.people[i]; $(`[data-opts="${i}"]`).innerHTML = options(p, i); $(`[data-extra="${i}"]`).innerHTML = extraHtml(p, i); };
 function drawEvent() {
   const ev = S.ev, one = ev.tournaments.length === 1 ? ev.tournaments[0] : null, over = ev.status !== "geplant";
   document.title = `${ev.title} – PadelBros`;
   APP.innerHTML = hero(ev.title, `${fDay(ev.starts_at)}<br>${fTime(ev.starts_at)}`) + `<main>
     ${ev.has_logo ? `<div class="logo${ev.logo_dark ? " dk" : ""}"><img id="logo" alt="Sponsor"></div>` : ""}
-    <div id="play"></div>
     ${ev.status === "abgesagt" ? `<p class="err">${t("Dieses Turnier ist leider abgesagt.", "Unfortunately this tournament is cancelled.")}</p>` : ""}
-    <div id="mine"></div>
+    ${S.cards.length ? "" : '<div id="who"></div>'}<div id="play"></div><div id="mine"></div>${S.cards.length ? '<div id="who"></div>' : ""}
     ${ev.description ? `<h2>${t("Infos", "Info")}</h2><p class="desc">${esc(ev.description)}</p>` : ""}
-    ${one ? `<div class="info"><b>${esc(tName(one))}</b><br>${MODE()[one.mode]}, <span id="seats1">${seats(one, {})}</span></div>` : ""}
+    ${one && !D?.T.some(x => x.ph) ? `<div class="info"><b>${MODE()[one.mode]}</b><br>${esc(tName(one))}${ev.open ? `, <span id="seats1">${seats(one, {})}</span>` : ""}</div>` : ""}
     <div id="form"></div></main>`;
-  drawPlay(); drawMine(); if (!over) drawForm();
+  drawPlay(); drawMine(); drawWho(); if (!over) drawForm();
   if (ev.has_logo) (S.logo ? Promise.resolve(S.logo) : rpc("tour_logo", { p_slug: slug })).then(u => { S.logo = u; const im = $("#logo"); if (im && /^data:image\/(png|jpeg|webp);base64,/.test(u || "")) im.src = u; }).catch(() => {});
 }
 
@@ -281,7 +268,7 @@ function mePanels() {
 }
 function mePanel(c, pal) {
   const no = c.start_no, own = D.T.filter(x => x.ph && x.players.some(p => p.no === no)), x = own.find(y => y.play === "laeuft") || own.at(-1); if (!x) return "";
-  const has = m => (m.a || []).includes(no) || (m.b || []).includes(no), head = S.cards.length > 1 ? `<h3>${esc(c.first_name)} ${esc(c.last_name)}${pal ? ` & ${esc(pal.first_name)} ${esc(pal.last_name)}` : ""}</h3>` : "", sideOf = m => (m.a || []).includes(no) ? "a" : "b", me = D.byNo[no];
+  const has = m => (m.a || []).includes(no) || (m.b || []).includes(no), head = S.cards.length > 1 ? `<h3>${esc(full(c))}${pal ? ` & ${esc(full(pal))}` : ""}</h3>` : "", sideOf = m => (m.a || []).includes(no) ? "a" : "b", me = D.byNo[no];
   const rows = V.rankRows(D, x), rank = rows.find(r => r.nos.includes(no)), grp = x.ph.mode === "gruppen_ko" && x.play !== "fertig" && !x.ms.some(q => q.kd === "ko") ? E.groupTables(x.ph, x.ms).find(g => g.rows.some(r => x.ph.teams[r.team - 1]?.includes(no))) : null, gi = grp ? grp.rows.findIndex(r => x.ph.teams[r.team - 1]?.includes(no)) : -1;
   const open = x.ms.some(q => ["ko", "trost", "platz3"].includes(q.kd) && !["fertig", "frei", "abgebrochen"].includes(q.s) && has(q));      // im KO steht der Platz erst fest, wenn man raus ist
   const place = open ? "" : grp ? (grp.rows[gi].games ? t(`Platz ${gi + 1} in Gruppe ${"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[grp.g - 1] || grp.g}`, `Place ${gi + 1} in group ${"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[grp.g - 1] || grp.g}`) : "") : rank?.rank && (rank.games || x.play === "fertig") ? t(`Platz ${rank.rank} von ${rows.length}`, `Place ${rank.rank} of ${rows.length}`) : "";
@@ -301,11 +288,11 @@ function mePanel(c, pal) {
   }
   if (E.isRound(x.ph.mode)) {
     const last = x.ms.filter(q => has(q) && q.s === "fertig" && q.rn === x.round)[0];
-    if (!me?.in) return wrap(t("Noch nicht eingecheckt", "Not checked in yet"), `<p>${t("Scanne den QR-Code in der Halle oder sprich die Turnierleitung an. Dann bist du ab der nächsten Runde dabei.", "Scan the QR code at the venue or talk to the organisers. Then you play from the next round.")}</p>`);
+    if (!me?.in) return wrap(t("Noch nicht eingecheckt", "Not checked in yet"), `<p>${t("Tippe auf „Ich bin da“. Dann bist du ab der nächsten Runde dabei.", "Tap \"I'm here\". Then you play from the next round.")}</p>`, `<button class="go" data-a="here" data-t="${c.token}">${t("Ich bin da", "I'm here")}</button>`);
     return last ? wrap(res(last), `<p>${t(`Runde ${x.round} ist für dich fertig. Gleich geht es weiter.`, `You're done with round ${x.round}. The next one starts soon.`)}</p>`, foot) : wrap(t("Pause", "Break"), `<p>${t(`Du setzt in Runde ${x.round} aus und bist danach bevorzugt dran.`, `You sit out round ${x.round} and get priority after that.`)}</p>`, foot);
   }
   const up = V.upcoming(x), i = up.findIndex(has);
-  if (i >= 0) { const per = E.minutesPerMatch(x.ph.set?.score), k = Math.max(1, (x.courts || []).length), min = (Math.floor(i / k) + .5) * per; return wrap(i === 0 ? t("Gleich dran", "You're next") : t(`Noch ${i} ${i === 1 ? "Spiel" : "Spiele"} vor dir`, `${i} ${i === 1 ? "match" : "matches"} before you`), vs(up[i]) + `<p>${t("Ungefähr um", "At about")} ${V.time(Date.now() + D.off + min * 6e4)}</p>`, foot); }
+  if (i >= 0) { const min = V.forecast(x)[up[i].id], n = V.ahead(x, up[i]), on = V.onCourts(x, up[i]); return wrap(n === 0 ? t("Gleich dran", "You're next") : t(`Noch ${n} ${n === 1 ? "Spiel" : "Spiele"} vor dir`, `${n} ${n === 1 ? "match" : "matches"} before you`), vs(up[i]) + (on ? `<p>${t("Auf", "On")} ${esc(on)}</p>` : "") + `<p>${t("Ungefähr um", "At about")} ${V.time(Date.now() + D.off + min * 6e4)}</p>`, foot); }
   if (x.ms.some(q => q.s === "wartet" && has(q))) return wrap(t("Weiter!", "Through!"), `<p>${t("Dein nächster Gegner steht noch nicht fest.", "Your next opponent isn't decided yet.")}</p>`, foot, true);
   if (x.ms.some(q => q.kd === "ko") || x.ph.mode === "jeder") return wrap(place || t("Ausgeschieden", "You're out"), `<p>${t("Du hast alle deine Spiele gespielt.", "You've played all your matches.")}</p>`, "");
   return wrap(place || t("Warten", "Wait"), `<p>${t("Deine Spiele in dieser Phase sind fertig. Gleich wird die KO-Runde ausgelost.", "Your matches in this phase are done. The knockout is drawn soon.")}</p>`, place ? `<div class="row2"><span></span>${leave}</div>` : foot);
@@ -314,10 +301,10 @@ const E = window.TourEngine;
 function drawPlay() {
   const el = $("#play"); if (!el) return; const T = D?.T.filter(x => x.ph) || []; if (!T.length) { el.innerHTML = ""; return; }
   const nos = myNos(), x = T.find(y => y.id === S.ptid) || T.find(y => y.players.some(p => nos.includes(p.no)) && y.play === "laeuft") || T.find(y => y.play === "laeuft") || T.at(-1), say = D.S.event.say, ck = V.clockText(x, D.off), rm = E.isRound(x.ph.mode), hasKo = x.ms.some(m => m.kd === "ko");
-  const tabs = [["felder", t("Felder", "Courts")], [rm ? "rang" : "tab", rm ? t("Rangliste", "Ranking") : x.ph.mode === "ko" ? t("Endstand", "Standings") : t("Tabelle", "Table")], ...(hasKo ? [["baum", t("Turnierbaum", "Bracket")]] : [])]; if (!tabs.some(z => z[0] === S.ptab)) S.ptab = "felder";
+  const tabs = [["felder", t("Felder", "Courts")], [rm ? "rang" : "tab", rm ? t("Rangliste", "Ranking") : E.isKo(x.ph.mode) ? t("Endstand", "Standings") : t("Tabelle", "Table")], ...(hasKo ? [["baum", t("Turnierbaum", "Bracket")]] : [])]; if (!tabs.some(z => z[0] === S.ptab)) S.ptab = "felder";
   const up = V.upcoming(x), me = nos;
-  const body = S.ptab === "felder" ? V.courts(D, x, { me }) + V.benchText(D, x) + (up.length ? `<h3 style="margin:22px 0 6px">${t("Als Nächstes", "Up next")}</h3>${up.slice(0, 12).map((m, i) => `<p style="margin:6px 0">${i + 1}. ${esc(D.team(m.a))} – ${esc(D.team(m.b))}</p>`).join("")}` : "")
-    : S.ptab === "baum" ? V.bracket(D, x) + (V.bracket(D, x, { trost: true }) && `<h3 style="margin:18px 0 8px">${t("Trostrunde", "Consolation round")}</h3>${V.bracket(D, x, { trost: true })}`) : rm || x.ph.mode === "ko" ? V.rankTable(D, x, { me }) : V.tables(D, x, { me });
+  const body = S.ptab === "felder" ? V.courts(D, x, { me }) + V.benchText(D, x) + (up.length ? `<h3 style="margin:22px 0 6px">${t("Als Nächstes", "Up next")}</h3>${up.slice(0, 12).map((m, i) => `<p style="margin:6px 0">${i + 1}. ${esc(D.team(m.a))} – ${esc(D.team(m.b))}${V.onCourts(x, m) ? ` <span class="hint">(${esc(V.onCourts(x, m))})</span>` : ""}</p>`).join("")}` : "")
+    : S.ptab === "baum" ? V.bracket(D, x) + (V.bracket(D, x, { trost: true }) && `<h3 style="margin:18px 0 8px">${t("Trostrunde", "Consolation round")}</h3>${V.bracket(D, x, { trost: true })}`) : rm || E.isKo(x.ph.mode) ? V.rankTable(D, x, { me }) : V.tables(D, x, { me });
   const top = document.activeElement?.closest?.(".me input") ? null : 1; if (!top) return;
   el.innerHTML = `${say ? `<div class="say">${esc(say)}</div>` : ""}<div id="mep">${mePanels()}</div>
     <div class="tv" style="margin-top:26px"><div class="row2"><h2 style="margin:0">${esc(V.phaseTitle(x))}</h2>${ck != null ? `<span class="clk" data-ck>${ck}</span>` : ""}</div>
@@ -329,21 +316,17 @@ setInterval(() => { const c = $("[data-ck]"); if (c && S.px && D) { const s = V.
 async function liveAct(btn, fn) { await busy(btn, async () => { await fn(); S.pad = null; S.sureAway = null; await loadLive(true); drawPlay(); }, S.pad ? "#pad-err" : null); }
 function drawForm() {
   const ev = S.ev, el = $("#form"); if (!el) return;
-  const login = S.loginOpen ? `<div class="info"><h3>${t("Anmeldung auf diesem Handy öffnen", "Open your sign-up on this phone")}</h3><div class="two"><label class="f"><span>${t("Startnummer", "Start number")}</span><input id="lo-n" inputmode="numeric" maxlength="4"></label><label class="f"><span>Code</span><input id="lo-c" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>
-      <p class="err hidden" id="lo-err" role="alert"></p><button class="go dark" data-a="login">${t("Öffnen", "Open")}</button></div>` : `<p><button class="txt" data-a="loginopen">${t("Schon auf einem anderen Handy angemeldet?", "Already signed up on another phone?")}</button></p>`;
-  if (!ev.open && !(hall && ev.signup_open)) { el.innerHTML = `<div class="info"><h3>${t("Die Anmeldung ist geschlossen", "Sign-up is closed")}</h3><p>${t("Frag vor Ort nach, ob noch Plätze frei sind.", "Ask at the venue whether there are still spots.")}</p></div>${login}`; return; }
-  if (S.cards.length && !S.more) { el.innerHTML = `<button class="go line" data-a="more">${t("Noch jemanden anmelden", "Sign up someone else")}</button>${login}`; return; }
+  if (!ev.open) { el.innerHTML = ""; return; }
+  if (!S.more && (S.cards.length || (ev.pick && pickList().length))) { el.innerHTML = `<p style="margin-top:22px"><button class="txt" data-a="more">${S.cards.length ? t("Noch jemanden anmelden", "Sign up someone else") : t("Dein Name fehlt? Hier anmelden", "Your name isn't there? Sign up here")}</button></p>`; return; }
   if (!S.people.length) S.people = [person()];
-  S.people.forEach(autoPick);
-  const n = S.people.length;
+  const n = S.people.length, link = /^https:\/\//.test(CFG.privacyUrl || "") ? ` <a href="${esc(CFG.privacyUrl)}" target="_blank" rel="noopener">${t("Datenschutz", "Privacy")}</a>` : "";
   el.innerHTML = `<h2>${t("Anmelden", "Sign up")}</h2>${ev.signup_until && new Date(ev.signup_until) > new Date() ? `<p class="hint">${t("Anmeldeschluss", "Deadline")}: ${fDay(ev.signup_until)}, ${fTime(ev.signup_until)}</p>` : ""}
     <form id="fo" novalidate>${S.people.map(personHtml).join("")}
-    ${n < 8 ? `<p><button type="button" class="txt" data-a="add">${t("+ Weitere Person anmelden", "+ Add another person")}</button></p>` : ""}
-    <label class="f"><span>${t("Handynummer oder E-Mail (freiwillig)", "Phone or email (optional)")}</span><input id="contact" maxlength="120" autocomplete="tel" value="${esc(S.contact)}"></label>
-    <p class="hint">${t("Nur für Rückfragen und kurzfristige Änderungen. Wir löschen den Kontakt 30 Tage nach dem Turnier.", "Only for questions and last-minute changes. We delete it 30 days after the tournament.")}</p>
-    <label class="check"><input type="checkbox" id="consent" ${S.consent ? "checked" : ""}><span>${n > 1 ? t("Alle sind einverstanden, dass beim Turnier der Vorname und der erste Buchstabe des Nachnamens angezeigt werden, zum Beispiel „Mika S.“", "Everyone agrees that the first name and first letter of the last name are shown at the tournament, for example \"Mika S.\"") : t("Ich bin einverstanden, dass beim Turnier mein Vorname und der erste Buchstabe meines Nachnamens angezeigt werden, zum Beispiel „Mika S.“", "I agree that my first name and the first letter of my last name are shown at the tournament, for example \"Mika S.\"")}</span></label>
+    ${n < 8 ? `<p><button type="button" class="txt" data-a="add">${t("+ Weitere Person", "+ Another person")}</button></p>` : ""}
+    ${near(ev) ? "" : `<label class="f"><span>${t("Handynummer (freiwillig)", "Phone number (optional)")}</span><input id="contact" maxlength="120" autocomplete="tel" value="${esc(S.contact)}"></label><p class="hint">${t("Falls sich kurzfristig etwas ändert. Wir löschen sie 30 Tage nach dem Turnier.", "In case something changes at short notice. We delete it 30 days after the tournament.")}</p>`}
     <p class="err hidden" id="fo-err" role="alert"></p>
-    <button class="go" type="submit">${n > 1 ? t(`${n} Personen anmelden`, `Sign up ${n} people`) : t("Jetzt anmelden", "Sign up now")}</button></form>${S.cards.length ? "" : login}`;
+    <button class="go" type="submit">${n > 1 ? t(`${n} Personen anmelden`, `Sign up ${n} people`) : t("Anmelden", "Sign up")}</button>${S.more ? `<button type="button" class="txt" data-a="nomore">${t("Abbrechen", "Cancel")}</button>` : ""}
+    <p class="hint" style="margin-top:12px">${n > 1 ? t("Mit der Anmeldung seid ihr einverstanden, dass eure Namen beim Turnier angezeigt werden.", "By signing up you all agree that your names are shown at the tournament.") : t("Mit der Anmeldung bist du einverstanden, dass dein Name beim Turnier angezeigt wird.", "By signing up you agree that your name is shown at the tournament.")}${link}</p></form>`;
 }
 const fail = (sel, m) => { const p = $(sel); if (!p) return; p.textContent = m; p.classList.remove("hidden"); p.scrollIntoView({ block: "center" }); };
 async function busy(btn, fn, errSel) {
@@ -352,24 +335,18 @@ async function busy(btn, fn, errSel) {
 }
 function alertBox(m) { let p = $("#note"); if (!p) { p = document.createElement("p"); p.id = "note"; p.className = "err"; p.setAttribute("role", "alert"); ($("main") || APP).prepend(p); } p.textContent = m; p.scrollIntoView({ block: "center" }); clearTimeout(p._h); p._h = setTimeout(() => p.remove(), 8000); }
 async function submit(btn) {
-  const bad = S.people.findIndex(p => !p.first_name.trim() || !p.last_name.trim());
-  if (bad >= 0) { fail("#fo-err", t("Bitte Vor- und Nachnamen angeben.", "Please enter first and last name.")); return $(`#p${bad}-${S.people[bad].first_name.trim() ? "l" : "f"}`)?.focus({ preventScroll: true }); }
-  for (const [i, p] of S.people.entries()) {
-    const x = S.ev.tournaments.find(q => q.id === p.tournament_id);
-    if (p.level.trim() && lvl(p.level) === null) { fail("#fo-err", t("Das Level muss zwischen 0 und 7 liegen, zum Beispiel 2,4.", "The level must be between 0 and 7, for example 2.4.")); return $(`#p${i}-v`)?.focus({ preventScroll: true }); }
+  const P = S.people.map(p => ({ p, x: tourOf(p), me: parseLine(p.name), mate: parseLine(p.mate) })), at = (i, k) => $(`#p${i}-${k}`)?.focus({ preventScroll: true });
+  for (const [i, { p, x, me, mate }] of P.entries()) {
+    if (!me) { fail("#fo-err", t("Bitte einen Namen eintragen.", "Please enter a name.")); return at(i, "n"); }
     if (!x) return fail("#fo-err", t("Bitte ein Turnier auswählen.", "Please choose a tournament."));
     if (x.category === "mixed" && !p.gender) return fail("#fo-err", t("Beim Mixed bitte angeben, ob du als Frau oder als Mann spielst.", "For mixed, please say whether you play as a woman or a man."));
-    if ((x.level_min != null || x.level_max != null) && lvl(p.level) === null) { fail("#fo-err", t("Bitte das Playtomic-Level angeben.", "Please enter the Playtomic level.")); return $(`#p${i}-v`)?.focus({ preventScroll: true }); }
+    if (x.partner === "fest" && !p.solo && !mate) { fail("#fo-err", t("Bitte auch den Partner eintragen oder „Ich habe noch keinen Partner“ antippen.", "Please add your partner too, or tap \"I don't have a partner yet\".")); return at(i, "m"); }
   }
-  for (const [i, p] of S.people.entries()) if (tourOf(p)?.partner === "fest" && !p.solo) {
-    if (!p.pf.trim() || !p.pl.trim()) { fail("#fo-err", t("Bitte auch den Partner eintragen oder „Ich habe noch keinen Partner“ wählen.", "Please add your partner too, or choose \"I don't have a partner yet\".")); return $(`#p${i}-${p.pf.trim() ? "pl" : "pf"}`)?.focus({ preventScroll: true }); }
-    const x = tourOf(p), l = lvl(p.pv); if (l === null && (p.pv.trim() || x.level_min != null || x.level_max != null)) { fail("#fo-err", t("Bitte das Playtomic-Level des Partners angeben, zum Beispiel 2,4.", "Please enter your partner's level, for example 2.4.")); return $(`#p${i}-pv`)?.focus({ preventScroll: true }); }
-  }
-  if (!S.consent) return fail("#fo-err", t("Bitte bestätige noch das Häkchen darüber.", "Please tick the box above."));
   await busy(btn, async () => {
-    const cards = await rpc("tour_signup", { p_slug: slug, p_people: S.people.flatMap((p, i) => { const x = tourOf(p), fest = x?.partner === "fest" && !p.solo, me = { first_name: p.first_name, last_name: p.last_name, gender: p.gender, level: p.level, tournament_id: p.tournament_id, team: fest ? String(i + 1) : "" };
-      return fest ? [me, { ...me, first_name: p.pf, last_name: p.pl, level: p.pv, gender: x.category === "mixed" ? (p.gender === "w" ? "m" : "w") : x.category === "offen" ? "" : p.gender }] : [me]; }), p_contact: S.contact, p_consent: true, p_checkin: hall });
-    remember(cards); S.fresh = true; S.more = false; S.people = []; S.consent = false;
+    const cards = await rpc("tour_signup", { p_slug: slug, p_contact: S.contact, p_consent: true, p_people: P.flatMap(({ p, x, me, mate }, i) => {
+      const fest = x.partner === "fest" && !p.solo, mx = x.category === "mixed", a = { first_name: me.first_name, last_name: me.last_name, level: x.use_level ? p.level.trim() || me.level : "", gender: mx ? p.gender : "", tournament_id: x.id, team: fest ? String(i + 1) : "" };
+      return fest ? [a, { ...a, first_name: mate.first_name, last_name: mate.last_name, level: x.use_level ? mate.level : "", gender: mx ? (p.gender === "w" ? "m" : "w") : "" }] : [a]; }) });
+    remember(cards); S.more = false; S.people = [];
     await loadEvent(); drawEvent(); scrollTo(0, 0);
   }, "#fo-err");
 }
@@ -381,70 +358,74 @@ async function loadEvent() {
 }
 
 /* ------------------------------------------------------------ Namensliste für Firmen und Gruppen */
-const lrow = (r = {}) => ({ id: r.id || "", first_name: r.first_name || "", last_name: r.last_name || "", level: r.level == null ? "" : num(r.level), gender: r.gender || "", checked_in: !!r.checked_in });
-const filled = r => r.first_name.trim() || r.last_name.trim();
+const lrow = (r = {}) => ({ id: r.id || "", name: full(r), gender: r.gender || "" });
+const filled = r => r.name.trim();
+const fixedTeams = () => S.list.tournament.partner === "fest";
 function drawList() {
-  const L = S.list, x = L.tournament, g = x.category === "mixed", n = S.rows.filter(filled).length;
+  const L = S.list, x = L.tournament, g = x.category === "mixed";
   document.title = `${L.name} – ${L.event.title}`;
   APP.innerHTML = hero(L.event.title, `${fDay(x.starts_at)}<br>${fTime(x.starts_at)}`) + `<main><h2>${esc(L.name)}</h2>
     <p>${esc(tName(x))}, ${MODE()[x.mode]}</p>${L.event.description ? `<p class="desc">${esc(L.event.description)}</p>` : ""}
     ${L.open ? `<p>${t(`Trage hier alle ein, die mitspielen. ${L.places} Plätze sind für euch reserviert. Du kannst die Liste bis ${fDay(L.until)}, ${fTime(L.until)} ändern.`, `Enter everyone who is playing. ${L.places} spots are reserved for you. You can change the list until ${fDay(L.until)}, ${fTime(L.until)}.`)}</p>` : `<div class="info"><h3>${t("Diese Liste ist geschlossen", "This list is closed")}</h3><p>${t("Für Änderungen melde dich bitte bei PadelBros.", "Please contact PadelBros for changes.")}</p></div>`}
     ${S.saved ? `<div class="info"><h3>${t("Gespeichert ✓", "Saved ✓")}</h3><p>${t("Die Turnierleitung sieht die Namen sofort.", "The organisers see the names right away.")}</p></div>` : ""}
-    <h3 style="margin-top:24px" id="lcount">${lcount(n)}</h3>
-    ${L.open ? `<div class="lrow lhead${g ? " g" : ""}"><span>${t("Vorname", "First name")}</span><span>${t("Nachname", "Last name")}</span><span>Level</span>${g ? `<span>${t("Als", "As")}</span>` : ""}<span></span></div>
-      ${S.rows.map((r, i) => `${x.partner === "fest" && i % 2 === 0 ? `<h3 style="font-size:18px;margin-top:16px">Team ${i / 2 + 1}</h3>` : ""}<div class="lrow${g ? " g" : ""}" data-r="${i}"><input data-k="first_name" maxlength="40" aria-label="${t("Vorname", "First name")} ${i + 1}" placeholder="${t("Vorname", "First name")}" value="${esc(r.first_name)}"><input data-k="last_name" maxlength="40" aria-label="${t("Nachname", "Last name")} ${i + 1}" placeholder="${t("Nachname", "Last name")}" value="${esc(r.last_name)}">
-        <input class="lv" data-k="level" maxlength="4" inputmode="decimal" aria-label="Level ${i + 1}" placeholder="Level" value="${esc(r.level)}">${g ? `<select class="ge" data-k="gender" aria-label="${t("Spielt als", "Plays as")} ${i + 1}"><option value="">–</option><option value="w" ${r.gender === "w" ? "selected" : ""}>${t("Frau", "Woman")}</option><option value="m" ${r.gender === "m" ? "selected" : ""}>${t("Mann", "Man")}</option></select>` : ""}
-        <button type="button" data-a="lrm" data-i="${i}" aria-label="${t("Zeile entfernen", "Remove row")}" ${r.checked_in ? "disabled" : ""}>✕</button></div>`).join("")}
-      ${S.rows.length < L.places ? `<p><button class="txt" data-a="ladd">${t("+ Weitere Zeile", "+ Another row")}</button></p>` : ""}
-      ${S.pasteOpen ? `<label class="f"><span>${t("Namen einfügen, einer pro Zeile", "Paste names, one per line")}</span><textarea id="paste" placeholder="Anna Schmidt, 2,4&#10;Ben Krause, 3,1"></textarea></label><button class="go dark" data-a="lpaste">${t("Übernehmen", "Add to list")}</button>` : `<button class="txt" data-a="lpopen">${t("Ganze Liste einfügen (WhatsApp, Excel)", "Paste a whole list (WhatsApp, Excel)")}</button>`}
-      <p class="hint">${t("Das Playtomic-Level ist freiwillig, hilft aber beim Einteilen.", "The Playtomic level is optional but helps with grouping.")}</p>
-      <label class="check"><input type="checkbox" id="lcons" ${S.consent ? "checked" : ""}><span>${t("Alle auf der Liste sind einverstanden, dass sie angemeldet werden und beim Turnier zum Beispiel als „Mika S.“ angezeigt werden.", "Everyone on the list agrees to be signed up and to be shown at the tournament, for example as \"Mika S.\"")}</span></label>
-      <p class="err hidden" id="l-err" role="alert"></p><button class="go" data-a="lsave">${t("Liste speichern", "Save list")}</button>`
-      : `<ul>${L.people.map(p => `<li>${esc(p.first_name)} ${esc(p.last_name)}</li>`).join("")}</ul>`}</main>`;
+    <h3 style="margin-top:24px" id="lcount">${lcount()}</h3>
+    ${L.open ? `<p class="hint">${t("Der Vorname reicht. Eine ganze Liste aus WhatsApp oder Excel kannst du in das erste Feld einfügen.", "First names are enough. You can paste a whole list from WhatsApp or Excel into the first field.")}</p>
+      ${S.rows.map((r, i) => `${fixedTeams() && i % 2 === 0 ? `<h3 style="font-size:18px;margin-top:18px">Team ${i / 2 + 1}</h3>` : ""}<div class="lrow" data-r="${i}"><b>${i + 1}</b><input data-k="name" maxlength="81" aria-label="Name ${i + 1}" autocomplete="off" enterkeyhint="next" value="${esc(r.name)}">${g ? `<span class="seg">${[["w", t("Frau", "Woman")], ["m", t("Mann", "Man")]].map(([k, l]) => `<button type="button" data-a="lg" data-i="${i}" data-v="${k}" aria-pressed="${r.gender === k}" aria-label="${l}">${k.toUpperCase()}</button>`).join("")}</span>` : ""}</div>`).join("")}
+      <p class="err hidden" id="l-err" role="alert"></p><button class="go" data-a="lsave">${t("Liste speichern", "Save list")}</button>
+      <p class="hint" style="margin-top:12px">${t("Mit dem Speichern bestätigst du, dass alle auf der Liste mitspielen möchten und ihre Namen beim Turnier angezeigt werden dürfen.", "By saving you confirm that everyone on the list wants to play and that their names may be shown at the tournament.")}</p>`
+      : `<ul>${L.people.map(p => `<li>${esc(full(p))}</li>`).join("")}</ul>`}</main>`;
 }
-const lcount = n => t(`${n} von ${S.list.places} Plätzen belegt`, `${n} of ${S.list.places} spots taken`);
-function takeList(L) { S.list = L; S.rows = L.people.map(lrow); if (L.open) while (S.rows.length < Math.min(L.places, Math.max(4, L.people.length + 1))) S.rows.push(lrow()); S.dirty = false; }
-// gleiche Regeln wie parseLine in app/tournaments.js: „Anna Schmidt, 2,4, w“
+const lcount = () => { const n = S.rows.filter(filled).length; return t(`${n} von ${S.list.places} Namen eingetragen`, `${n} of ${S.list.places} names entered`); };
+function takeList(L) {                                      // so viele Felder wie Plätze; feste Teams stehen untereinander
+  S.list = L; const P = L.people.slice(), out = [];
+  if (fixedTeams()) { const two = {}; for (const p of P) if (p.team) (two[p.team] = two[p.team] || []).push(p); for (const q of Object.values(two)) if (q.length === 2) out.push(...q.map(lrow)); const on = new Set(out.map(r => r.id)), rest = P.filter(p => !on.has(p.id)); let gap = L.places - out.length - rest.length; for (const p of rest) { out.push(lrow(p)); if (gap > 0) { out.push(lrow()); gap--; } } }
+  else out.push(...P.map(lrow));
+  while (out.length < L.places) out.push(lrow()); S.rows = out; S.dirty = false;
+}
+// gleiche Regeln wie parseLine und parseList in app/tournaments.js
 function parseLine(line) {
-  let s = String(line).replace(/\t+/g, " , ").replace(/^\s*(?:\d{1,3}\s*[.)]?\s+|\d{1,3}[.)]|[-–•*]\s*)/, "").trim(), level = "", gender = "", m;
-  if (!s) return null;
+  let s = String(line).replace(/\S+@\S+/g, " ").replace(/\+?\d[\d /-]{6,}/g, " ").replace(/\t+/g, " , ").replace(/^\s*(?:\d{1,3}\s*[.)]?\s+|\d{1,3}[.)]|[-–•*]\s*)/, "").trim(), gender = null, level = "", m;
   const words = x => x.replace(/[,;()]/g, " ").trim().split(/\s+/).filter(Boolean);
-  const takeG = () => {
+  const takeG = () => {                                     // „Mika M“ ist ein Name, „Mika Meier M“ und „Mika, m“ nicht
     if (gender || !(m = s.match(/(^|[\s,;(])([wmf])\)?[\s,;]*$/i))) return;
-    if (!/[,;(]\s*$/.test(s.slice(0, m.index + m[1].length)) && words(s.slice(0, m.index).replace(/\d(?:[.,]\d{1,2})?/g, " ")).length < 2) return;
+    if (!/[,;(]\s*$/.test(s.slice(0, m.index + m[1].length)) && words(s.slice(0, m.index).replace(/\d[.,]\d{1,2}/g, " ")).length < 2) return;
     gender = m[2].toLowerCase() === "m" ? "m" : "w"; s = s.slice(0, m.index).trim();
   };
-  takeG(); if ((m = s.match(/[\s,;(]*\b(\d(?:[.,]\d{1,2})?)\)?[\s,;]*$/))) { level = m[1].replace(",", "."); s = s.slice(0, m.index); } takeG();
-  const w = words(s), v = w.findIndex((x, i) => i > 0 && i < w.length - 1 && /^(von|van|vom|zu|zum|zur|de|del|di|da|dos|el|al|la|le)$/i.test(x)), cut = w.length < 2 ? w.length : v > 0 ? v : w.length - 1;
-  return { first_name: w.slice(0, cut).join(" "), last_name: w.slice(cut).join(" "), level: level || null, gender };
+  const takeL = (_, l) => { if (+l.replace(",", ".") <= 7) level = l.replace(",", "."); return ""; };
+  takeG(); s = s.replace(/[\s,;(]*\b(\d[.,]\d{1,2})\)?[\s,;]*$/, takeL).replace(/\s*[,;(]\s*(\d)\)?[\s,;]*$/, takeL); takeG();
+  const w = words(s), v = w.findIndex((x, i) => i > 0 && i < w.length - 1 && /^(von|van|vom|zu|zum|zur|de|del|di|da|dos|el|al|la|le)$/i.test(x)), cut = w.length < 2 ? w.length : v > 0 ? v : w.length - 1;   // „von der Heide“
+  return w.length ? { first_name: w.slice(0, cut).join(" "), last_name: w.slice(cut).join(" "), gender, level } : null;
+}
+// Eine eingefügte Liste: ein Name pro Zeile, Paare mit & dazwischen, oder alles mit Kommas in einer Zeile
+function parseList(t) {
+  let L = String(t).split(/\r?\n/).filter(l => l.trim()); const K = L.length === 1 ? L[0].split(/[,;]/).map(x => x.trim()).filter(Boolean) : [];
+  if (K.length > 2 && K.every(x => /\p{L}{2}/u.test(x))) L = K;
+  return L.flatMap(l => l.split(/\s+(?:&|\+|und)\s+|\s*&\s*/)).map(parseLine).filter(Boolean);
 }
 
 /* ------------------------------------------------------------ Klicks und Eingaben */
 const LD = () => D, DT = id => { for (const x of D.T) { const m = x.all.find(q => q.id === id); if (m) return { x, m }; } };
 document.addEventListener("click", async e => {
-  const pb = e.target.closest("[data-pad],[data-num],[data-golden]"); if (pb && S.pad) { if (S.pad.P.click(pb.dataset)) drawPlay(); return; }
+  const pb = e.target.closest("[data-pad],[data-num],[data-golden],[data-win]"); if (pb && S.pad) { if (S.pad.P.click(pb.dataset)) drawPlay(); return; }
   const b = e.target.closest("[data-a]"); if (!b) return; const D = b.dataset, i = +D.i, p = S.people[i], c = S.cards.find(x => x.token === D.t);
-  const optsOnly = () => { autoPick(p); redraw(i); };
   switch (D.a) {
-    case "gender": p.gender = D.v; b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (fitsPerson(S.ev.tournaments.find(x => x.id === p.tournament_id) || {}, p) === false) p.picked = false; return optsOnly();
-    case "help": p.help = true; return drawForm();
-    case "guess": p.level = EN ? D.v.replace(",", ".") : D.v; p.help = false; p.picked = false; return drawForm();
-    case "pick": p.tournament_id = D.t; p.picked = true; redraw(i); return $(`[data-opts="${i}"] [data-t="${D.t}"]`)?.focus({ preventScroll: true });
-    case "solo": p.solo = D.v === "1"; return redraw(i);
-    case "add": S.people.push({ ...person() }); drawForm(); return $(`#p${S.people.length - 1}-f`)?.focus();
+    case "name": S.wno = +D.no; document.querySelectorAll("#wl button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#ws").innerHTML = sure(S.ev.names.find(n => n.no === S.wno)); return;
+    case "itsme": return busy(b, async () => { const r = await rpc("tour_pick", { p_slug: slug, p_no: +D.no }); remember([r]); S.who = false; S.wno = null; S.wq = ""; await loadEvent(); drawEvent(); scrollTo(0, 0); }, "#wh-err");
+    case "who": S.who = true; drawWho(); return $("#who").scrollIntoView();
+    case "forget": forget(D.t); S.pad = null; await loadEvent().catch(() => {}); S.cards = S.cards.filter(x => x.token !== D.t); drawEvent(); return scrollTo(0, 0);
+    case "gender": p.gender = D.v; return redraw(i);
+    case "pick": p.tournament_id = D.t; redraw(i); return $(`[data-opts="${i}"] [data-t="${D.t}"]`)?.focus({ preventScroll: true });
+    case "solo": p.solo = D.v === "1"; redraw(i); return p.solo ? null : $(`#p${i}-m`)?.focus();
+    case "add": S.people.push({ ...person() }); drawForm(); return $(`#p${S.people.length - 1}-n`)?.focus();
     case "del": S.people.splice(i, 1); return drawForm();
-    case "more": S.more = true; S.people = [person()]; drawForm(); return $("#form").scrollIntoView();
-    case "loginopen": S.loginOpen = true; drawForm(); return $("#lo-n")?.focus();
-    case "login": return busy(b, async () => {
-      const r = await rpc("tour_login", { p_slug: slug, p_no: parseInt($("#lo-n").value, 10) || 0, p_code: $("#lo-c").value });
-      if (!r.ok) return fail("#lo-err", r.locked ? t("Zu viele falsche Versuche. Bitte sprich die Turnierleitung an.", "Too many wrong attempts. Please talk to the organisers.") : t("Startnummer oder Code stimmt nicht.", "Start number or code is wrong."));
-      remember([r.entry]); S.loginOpen = false; S.fresh = false; await loadEvent(); drawEvent(); scrollTo(0, 0); }, "#lo-err");
+    case "more": S.more = true; S.people = [person()]; drawWho(); drawForm(); $("#form").scrollIntoView(); return $("#p0-n")?.focus({ preventScroll: true });
+    case "nomore": S.more = false; S.people = []; drawWho(); return drawForm();
     case "edit": S.edit = D.t; return drawMine();
     case "noedit": S.edit = null; return drawMine();
-    case "save": return busy(b, async () => { const r = await rpc("tour_edit", { p_token: D.t, p_first: $("#ed-f").value, p_last: $("#ed-l").value, p_level: $("#ed-v").value, p_contact: $("#ed-c").value }); S.cards = S.cards.map(x => x.token === D.t ? r : x); S.edit = null; drawMine(); }, "#ed-err");
+    case "save": return busy(b, async () => { const q = parseLine($("#ed-n").value); if (!q) return fail("#ed-err", t("Bitte einen Namen eintragen.", "Please enter a name.")); const r = await rpc("tour_edit", { p_token: D.t, p_first: q.first_name, p_last: q.last_name, p_level: "", p_contact: $("#ed-c").value }); S.cards = S.cards.map(x => x.token === D.t ? r : x); S.edit = null; drawMine(); }, "#ed-err");
     case "off": if (S.sure !== D.t) { S.sure = D.t; b.textContent = t("Wirklich abmelden?", "Really sign off?"); return; }
-      S.sure = null; return busy(b, async () => { const r = await rpc("tour_cancel", { p_token: D.t }); S.keep = D.t; S.cards = S.cards.map(x => x.token === D.t ? r : x); S.fresh = false; drawMine(); if (slug) { await loadEvent(); drawMine(); drawForm(); } });
-    case "here": return busy(b, async () => { const r = await rpc("tour_checkin", { p_token: D.t, p_code: hall }); S.cards = S.cards.map(x => x.token === D.t ? r : x); drawMine(); });
+      S.sure = null; return busy(b, async () => { const r = await rpc("tour_cancel", { p_token: D.t }); S.keep = D.t; S.cards = S.cards.map(x => x.token === D.t ? r : x); drawMine(); if (slug) { await loadEvent(); drawMine(); drawForm(); } });
+    case "here": return busy(b, async () => { const r = await rpc("tour_checkin", { p_token: D.t, p_code: null }); S.cards = S.cards.map(x => x.token === D.t ? r : x); if (S.ev.playing) { await loadLive(true); drawPlay(); } drawMine(); });
     case "copy": { const u = `${location.origin}${location.pathname}#p=${c.token}`; try { await navigator.clipboard.writeText(u); b.textContent = t("Kopiert ✓", "Copied ✓"); } catch (x) { prompt(t("Dein Link:", "Your link:"), u); } return; }
     case "ptid": S.ptid = D.t; return drawPlay();
     case "ptab": S.ptab = D.v; return drawPlay();
@@ -453,25 +434,28 @@ document.addEventListener("click", async e => {
     case "padok": { const v = S.pad.P.value(); if (!v) return fail("#pad-err", S.pad.P.error()); return liveAct(b, () => rpc("tour_report", { p_token: D.t, p_match: S.pad.id, p_sa: v.x, p_sb: v.y, p_sets: v.st })); }
     case "conf": return liveAct(b, () => rpc("tour_confirm", { p_token: D.t, p_match: D.m, p_ok: D.v === "1" }));
     case "away": if (D.v === "1" && S.sureAway !== D.t) { S.sureAway = D.t; b.textContent = t("Wirklich gehen?", "Really leave?"); return; } return liveAct(b, () => rpc("tour_away", { p_token: D.t, p_away: D.v === "1" }));
-    case "lrm": S.rows.splice(i, 1); if (!S.rows.length) S.rows.push(lrow()); S.dirty = true; S.saved = false; return drawList();
-    case "ladd": S.rows.push(lrow()); drawList(); return $(`[data-r="${S.rows.length - 1}"] input`)?.focus();
-    case "lpopen": S.pasteOpen = true; drawList(); return $("#paste")?.focus();
-    case "lpaste": { const P = $("#paste").value.split(/\r?\n/).map(parseLine).filter(Boolean); if (!P.length) return; S.rows = S.rows.filter(filled).concat(P.map(lrow)); S.pasteOpen = false; S.dirty = true; S.saved = false; drawList();
-      if (S.rows.length > S.list.places) fail("#l-err", t(`Das sind ${S.rows.length} Personen, reserviert sind ${S.list.places} Plätze.`, `That's ${S.rows.length} people, but ${S.list.places} spots are reserved.`)); return; }
-    case "lsave": { const R = S.rows.filter(filled);
-      if (R.some(r => !r.first_name.trim() || !r.last_name.trim())) return fail("#l-err", t("Bitte bei allen Vor- und Nachnamen eintragen.", "Please enter first and last names for everyone."));
-      if (S.list.tournament.category === "mixed" && R.some(r => !r.gender)) return fail("#l-err", t("Bitte bei allen Frau oder Mann auswählen.", "Please choose woman or man for everyone."));
-      if (!S.consent) return fail("#l-err", t("Bitte bestätige noch das Häkchen darüber.", "Please tick the box above."));
-      return busy(b, async () => { const L = await rpc("tour_list_save", { p_token: S.ltoken, p_version: S.list.version, p_people: R.map(({ checked_in, ...r }) => r), p_consent: true }); if (S.list.tournament.partner === "fest") await rpc("tour_list_teams", { p_token: S.ltoken }); takeList(L); S.saved = true; drawList(); scrollTo(0, 0); }, "#l-err"); }
+    case "lg": S.rows[i].gender = D.v; S.dirty = true; return b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    case "lsave": { const R = S.rows, k = r => r.name.trim().replace(/\s+/g, " ").toLowerCase(), twice = R.find((r, j) => filled(r) && R.findIndex(q => k(q) === k(r)) !== j);
+      if (twice) return fail("#l-err", t(`${twice.name.trim()} steht zweimal da. Schreib zum Unterscheiden einen Buchstaben dazu, zum Beispiel „${twice.name.trim()} S.“`, `${twice.name.trim()} is there twice. Add a letter to tell them apart, for example "${twice.name.trim()} S."`));
+      if (S.list.tournament.category === "mixed" && R.some(r => filled(r) && !r.gender)) return fail("#l-err", t("Bitte bei allen W für Frau oder M für Mann antippen.", "Please tap W for woman or M for man for everyone."));
+      return busy(b, async () => { const was = Object.fromEntries(S.list.people.map(q => [q.id, q])), L = await rpc("tour_list_save", { p_token: S.ltoken, p_version: S.list.version, p_consent: true, p_people: R.map((r, j) => { const o = was[r.id], q = o && full(o) === r.name.trim() ? o : parseLine(r.name); return q && { id: r.id, first_name: q.first_name, last_name: q.last_name, gender: r.gender, team: fixedTeams() && filled(R[j ^ 1] || { name: "" }) ? `l${j >> 1}` : "" }; }).filter(Boolean) }); takeList(L); S.saved = true; drawList(); scrollTo(0, 0); }, "#l-err"); }
   }
 });
 document.addEventListener("input", e => {
   const el = e.target, sec = el.closest("section[data-i]"), row = el.closest("[data-r]");
-  if (sec && el.dataset.k) { const i = +sec.dataset.i, p = S.people[i]; p[el.dataset.k] = el.value; if (el.dataset.k === "level") { autoPick(p); redraw(i); } }
-  else if (row && el.dataset.k) { S.rows[+row.dataset.r][el.dataset.k] = el.value; S.dirty = true; $("#lcount").textContent = lcount(S.rows.filter(filled).length); }
+  if (sec && el.dataset.k) { const i = +sec.dataset.i, p = S.people[i]; p[el.dataset.k] = el.value; }
+  else if (row && el.dataset.k) { S.rows[+row.dataset.r][el.dataset.k] = el.value; S.dirty = true; $("#lcount").textContent = lcount(); }
+  else if (el.id === "wq") { S.wq = el.value; $("#wl").innerHTML = whoNames(); }
   else if (el.dataset.set && S.pad) S.pad.P.input(el);
-  else if (el.id === "contact") S.contact = el.value; else if (el.id === "consent" || el.id === "lcons") S.consent = el.checked;
+  else if (el.id === "contact") S.contact = el.value;
 });
+document.addEventListener("paste", e => {                   // ganze Liste auf die Felder verteilen
+  const row = e.target.closest?.("[data-r]"); if (!row) return; const P = parseList(e.clipboardData?.getData("text") || ""); if (P.length < 2) return; e.preventDefault();
+  const i = +row.dataset.r, free = S.rows.map((r, k) => k).filter(k => k >= i && (k === i || !filled(S.rows[k])));
+  P.slice(0, free.length).forEach((q, k) => { const r = S.rows[free[k]]; r.name = full(q); if (q.gender) r.gender = q.gender; }); S.dirty = true; S.saved = false; drawList();
+  if (P.length > free.length) fail("#l-err", t(`Das sind ${P.length} Namen, aber nur ${free.length} freie Felder. Die letzten ${P.length - free.length} fehlen noch.`, `That's ${P.length} names but only ${free.length} free fields. The last ${P.length - free.length} are missing.`));
+});
+document.addEventListener("keydown", e => { const row = e.key === "Enter" && e.target.closest?.("[data-r]"); if (!row) return; e.preventDefault(); const nx = $(`[data-r="${+row.dataset.r + 1}"] input`); if (nx) nx.focus(); else e.target.blur(); });
 document.addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "fo") submit($("#fo [type=submit]")); });
 addEventListener("beforeunload", e => { if (S.dirty) e.preventDefault(); });
 $("#lang").onclick = async () => { EN = !EN; store.set("pbt-lang", EN ? "en" : "de"); chrome(); V = null; S.pad = null; if (D) await loadLive(true).catch(() => {}); draw(); };
@@ -504,12 +488,13 @@ async function start() {
 }
 // Freie Plätze und der eigene Status bleiben aktuell, ohne das Formular anzufassen
 setInterval(async () => {
-  if (!slug || !S.ev || document.hidden || S.edit || S.sure) return;
-  try { const was = JSON.stringify([S.cards, S.ev]), pl = S.ev.playing; await loadEvent(); if (JSON.stringify([S.cards, S.ev]) === was) return; drawMine(); if (S.ev.playing !== pl) drawPlay(); const o = $("#seats1"); if (o) o.textContent = seats(S.ev.tournaments[0], {});
+  if (!slug || !S.ev || document.hidden || S.edit || S.sure || S.wno) return;
+  try { const was = JSON.stringify([S.cards, S.ev]), pl = S.ev.playing; await loadEvent(); if (JSON.stringify([S.cards, S.ev]) === was) return; if (S.ev.playing !== pl && !$("#fo")) return drawEvent(); drawMine(); drawWho(); const o = $("#seats1"); if (o) o.textContent = seats(S.ev.tournaments[0], {});
     if (!$("#fo")) drawForm(); else S.people.forEach((p, i) => { const el = $(`[data-opts="${i}"]`); if (el && !el.contains(document.activeElement)) el.innerHTML = options(p, i); }); } catch (e) {}
 }, 30000);
 // Während des Turniers alle 10 Sekunden (ein paar zufällige Sekunden versetzt, damit nicht alle Handys gleichzeitig fragen)
-setTimeout(function poll() { setTimeout(poll, 9000 + Math.random() * 2000); if (!slug || !S.ev?.playing || document.hidden) return; loadLive().then(ch => { if (ch && !S.pad && !S.sureAway) drawPlay(); }).catch(() => {}); }, 9000);
+setTimeout(function poll() { setTimeout(poll, 9000 + Math.random() * 2000); if (!slug || !S.ev || document.hidden || !(S.ev.playing || (S.cards.length && near(S.ev)))) return;
+  loadLive().then(ch => { if (!ch) return; if (!S.ev.playing && D?.T.some(x => x.ph) && !$("#fo") && !S.edit) { S.ev.playing = true; return drawEvent(); } if (S.ev.playing && !S.pad && !S.sureAway) drawPlay(); }).catch(() => {}); }, 9000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && S.ev?.playing) loadLive().then(ch => { if (ch && !S.pad) drawPlay(); }).catch(() => {}); });
 addEventListener("hashchange", () => location.reload());
 start();
