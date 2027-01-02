@@ -72,34 +72,44 @@
 .pb .links button{background:none;border:0;padding:8px 12px;font-size:16.5px;letter-spacing:.02em;color:#3A3A3A;
   border-radius:999px}
 .pb .links button:hover{color:var(--ink)}
-.pb .links button[aria-current="page"]{color:var(--ink);font-weight:600}
+.pb .links button[aria-current="page"]{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--orange);border-radius:0}
+.pb .bell{position:relative;display:grid;place-items:center;width:44px;height:44px;background:none;border:0;border-radius:50%;padding:0;color:var(--ink);flex:none}
+.pb .bell svg{width:25px;height:25px}.pb .bell[aria-current="page"]{background:var(--soft)}
+.pb .bell i{position:absolute;top:3px;right:2px;min-width:19px;height:19px;border-radius:99px;background:var(--need);color:#fff;font:800 11.5px/19px var(--body);text-align:center;padding:0 5px}
+.pb .top-r{display:flex;align-items:center;gap:8px;margin-left:auto}
+/* Unterseiten einer Gruppe: Titel und darunter eine Reihe Reiter */
+.pb .gh{max-width:860px;margin:0 auto 18px}
+.pb .gtabs{display:flex;gap:22px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.pb .gtabs::-webkit-scrollbar{display:none}
+.pb .gtabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 0 9px;margin-bottom:-1px;font-family:var(--cond);font-weight:600;font-size:19px;color:var(--muted);min-height:44px}
+.pb .gtabs button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--orange);font-weight:700}
+/* Handy: die wichtigsten Seiten unten in Reichweite des Daumens */
+.pb .tabbar{display:none}
+.pb .cnt{display:inline-block;min-width:19px;height:19px;border-radius:99px;background:var(--need);color:#fff;font:800 11.5px/19px var(--body);text-align:center;padding:0 5px;margin-left:6px;vertical-align:2px}
 .pb .me-btn{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;margin-left:auto}
 .pb .avatar{width:36px;height:36px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;
   font-family:var(--cond);font-weight:700;font-size:16px;flex:none}
-.pb .burger{display:none;background:none;border:0;width:44px;height:44px;border-radius:12px;align-items:center;justify-content:center}
-.pb .burger svg{width:26px;height:26px}
-.pb .menu{border-top:1px solid var(--line);padding:6px 20px 14px;background:#fff}
-.pb .menu button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
-  padding:15px 2px;font-size:18px}
-.pb .menu button:last-child{border-bottom:0}
-.pb .menu button[aria-current="page"]{color:var(--orange);font-weight:600}
 @media (max-width:899px){.pb .links{display:none}
-.pb .burger{display:flex}
-.pb .me-btn{margin-left:auto}
 .pb .logo img{height:40px}
- }
-@media (max-width:899px){
-  .pb .top.open ~ main{display:none}
-  .pb .top.open .menu{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px);max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
-}
-@media (min-width:900px){.pb .menu{display:none!important}
+.pb .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:21;background:rgba(255,255,255,.97);
+  backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom,0px)}
+.pb .tabbar button{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;background:none;border:0;padding:7px 0 6px;min-height:56px;
+  font-family:var(--cond);font-weight:600;font-size:13.5px;line-height:1.1;color:var(--muted)}
+.pb .tabbar svg{width:25px;height:25px}
+.pb .tabbar button[aria-current="page"]{color:var(--orange-d);font-weight:700}
+.pb .tabbar .cnt{position:absolute;top:3px;left:calc(50% + 5px);margin:0}
+.pb:has(main input:focus,main textarea:focus,main select:focus) .tabbar{display:none}
+.pb main{padding-top:16px}
+.pb .gtabs{gap:15px}.pb .gtabs button{font-size:17.5px}
+.pb .has-bar ~ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.pb:has(.tabbar) .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
  }
 .pb main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}
 .pb .wrap{max-width:860px;margin:0 auto}
 /* ------------------------------------------------------------------ Headline im Academy-Stil */
 .pb .display{font-family:var(--display);font-weight:800;color:var(--orange);letter-spacing:-.035em;
   line-height:.92;margin:6px 0 18px;font-size:clamp(46px,10vw,112px)}
-.pb .display.sm{font-size:clamp(38px,7vw,64px);margin-bottom:10px}
+.pb .display.sm{font-size:clamp(32px,5vw,42px);line-height:1;margin:4px 0 12px;color:var(--ink)}
 .pb .intro{font-family:var(--cond);font-weight:600;font-size:clamp(19px,2.3vw,23px);line-height:1.3;color:var(--ink);
   max-width:760px;margin:0 0 20px}
 .pb .pills{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
@@ -133,9 +143,65 @@
 .pb .chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;
   font-family:var(--cond);font-weight:600;font-size:17px;min-height:40px;white-space:nowrap;color:var(--ink)}
 .pb .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.pb .chip.toggle[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+.pb .chip.toggle[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* ------------------------------------------------------------------ Aufgaben, Heute, Club */
+.pb .tc{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;min-height:58px}
+.pb .tc .n{flex:1;min-width:0}
+.pb .tc .tt{display:block;font-weight:600;font-size:17px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.pb .tc .prio{vertical-align:1px}
+.pb .meta{display:block;color:var(--muted);font-size:14.5px;line-height:1.35;margin-top:2px}
+.pb .meta>span+span::before{content:"·";margin:0 6px;color:var(--muted);font-weight:400}
+.pb .tc .frac{flex:none;font-family:var(--cond);font-weight:700;font-size:17px;color:var(--muted)}
+.pb .card.tcard{border-radius:16px;margin-bottom:8px}
+.pb .ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.pb .ph .display{margin:0}.pb .ph p{margin:4px 0 0;color:var(--muted);font-size:16px}
+.pb .heroc{border:2px solid var(--orange);border-radius:20px;padding:16px 18px 18px;margin-bottom:10px}
+.pb .heroc small{display:block;font-family:var(--cond);font-weight:600;font-size:16px;color:var(--muted)}
+.pb .heroc b{display:block;font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.03em;line-height:1.15;color:var(--ink);margin:2px 0 12px}
+.pb .nextc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border:0;border-radius:16px;padding:13px 16px;margin-bottom:8px;color:var(--ink)}
+.pb .nextc span{flex:1;min-width:0}.pb .nextc small{display:block;color:var(--muted);font-size:14.5px}.pb .nextc b{font-weight:600}
+.pb .nextc.bad b{color:var(--need)}
+.pb .go::after{content:"›";font-size:22px;line-height:1;color:var(--muted);flex:none}
+.pb .more{display:block;width:100%;background:none;border:0;padding:12px 2px;text-align:left;font-family:var(--cond);font-weight:700;font-size:17px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.pb .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}
+@media (max-width:699px){.pb .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pb .tile{display:block;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px;min-width:0}
+.pb .tile b{display:block;font-family:var(--display);font-weight:800;font-size:32px;line-height:1;letter-spacing:-.03em;color:var(--ink)}
+.pb .tile.bad b{color:var(--need)}.pb .tile.ok b{color:var(--ok)}
+.pb .tile span{display:block;font-family:var(--cond);font-weight:600;font-size:16px;line-height:1.2;color:var(--muted);margin-top:6px}
+.pb details.fold{border:1px solid var(--line);border-radius:16px;margin:12px 0;padding:0 16px}
+.pb details.fold>summary{display:flex;align-items:center;gap:10px;min-height:54px;cursor:pointer;font-weight:600;list-style:none;color:var(--ink)}
+.pb details.fold>summary::-webkit-details-marker{display:none}
+.pb details.fold>summary::after{content:"";width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto;flex:none}
+.pb details.fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.pb details.fold .note{background:none;border:0;padding:0 0 14px;margin:0!important}
+.pb .tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.pb .tools .chips{flex:1;min-width:0}
+.pb .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pb .seg{display:inline-flex;flex:none;border:1.5px solid var(--line);border-radius:999px;padding:2px;background:#fff}
+.pb .seg button{display:flex;align-items:center;gap:6px;background:none;border:0;border-radius:999px;min-height:40px;padding:0 13px;font-family:var(--cond);font-weight:600;font-size:16px;color:var(--muted)}
+.pb .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.pb .seg svg,.pb .tools .cta svg{width:20px;height:20px;flex:none}
+.pb .tools .cta svg{margin-right:6px}.pb .tools .cta{display:inline-flex;align-items:center;min-height:44px}
+.pb .tools .selw{flex:1 1 auto;min-width:0;max-width:320px}
+.pb .tools select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:999px;background:#fff;padding:0 34px 0 16px;font-weight:600;font-size:17px;color:var(--ink);text-overflow:ellipsis}
+@media (max-width:599px){.pb .seg:not(.txt) button{padding:0 9px}.pb .seg:not(.txt) button span,.pb .kbt .cta span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pb .kbt .cta svg{margin:0}.pb .kbt .cta{padding:0 11px}.pb .tools{gap:6px}}
+/* Fotos */
+.pb .phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0}
+.pb .phg button{position:relative;aspect-ratio:1;border:0;border-radius:12px;padding:0;background:var(--soft);overflow:hidden}
+.pb .phg .add{border:1.5px dashed #C9C4BE;background:#fff;color:var(--ink);font-family:var(--cond);font-weight:700;font-size:15px;line-height:1.15;display:grid;place-content:center;justify-items:center;gap:4px}
+.pb .phg .add svg{width:26px;height:26px;color:var(--muted)}
+.pb img[data-ph]{width:100%;height:100%;object-fit:cover;display:block;background:var(--soft)}
+.pb .cover{display:block;width:100%;height:150px;overflow:hidden;background:var(--soft)}
+.pb .clubph{position:relative;display:block;width:100%;height:clamp(140px,26vw,240px);border-radius:20px;overflow:hidden;margin:0 0 16px;border:0;padding:0;background:var(--soft)}
+.pb .clubph.none{height:auto;min-height:76px;border:1.5px dashed #C9C4BE;background:#fff;font-family:var(--cond);font-weight:700;font-size:17px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:10px}
+.pb .clubph.none svg{width:26px;height:26px;color:var(--muted)}
+.pb .bigph{width:100%;max-height:62vh;object-fit:contain!important;border-radius:14px;margin-top:12px;height:auto!important}
+.pb .phg .x{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;background:rgba(17,17,17,.75);color:#fff;font-size:13px;display:grid;place-items:center}
+.pb button.pickli{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line)}
 /* ------------------------------------------------------------------ Termine */
-.pb .day{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.02em;margin:30px 0 12px;color:var(--ink)}
+.pb .day{font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em;margin:26px 0 10px;color:var(--ink)}
+.pb .day.bad{color:var(--need)}.pb .day .c{color:var(--muted);font-weight:600;margin-left:6px}.pb .day.bad .c{color:inherit}
 .pb .day small{font-family:var(--cond);font-weight:700;font-size:16px;letter-spacing:0;color:#fff;background:var(--orange);
   border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:5px}
 .pb .card{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);margin-bottom:12px;
@@ -144,7 +210,7 @@
 .pb .card .body{display:flex;gap:14px;padding:18px 20px 18px 24px;align-items:center}
 .pb .card .info{flex:1;min-width:0}
 .pb .eyebrow{font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.pb .team{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:-.025em;line-height:1;color:var(--orange)}
+.pb .team{font-family:var(--display);font-weight:800;font-size:23px;letter-spacing:-.025em;line-height:1.1;color:var(--ink)}
 .pb .when{font-family:var(--cond);font-weight:600;font-size:18px;color:var(--text);margin-top:4px}
 .pb .status{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-family:var(--cond);font-weight:700;font-size:17px}
 .pb .status i{width:10px;height:10px;border-radius:50%;flex:none}
@@ -172,7 +238,7 @@
 .pb .mine{display:inline-block;margin-left:10px;font-family:var(--cond);font-size:14px;font-weight:700;color:var(--orange);
   background:var(--pill);border:1.5px solid #EBC9B6;border-radius:999px;padding:1px 10px;vertical-align:6px;letter-spacing:0}
 .pb .empty{text-align:center;padding:48px 16px;color:var(--muted);font-size:17px}
-.pb .empty b{display:block;font-family:var(--display);font-size:32px;letter-spacing:-.02em;color:var(--orange);margin-bottom:6px}
+.pb .empty b{display:block;font-family:var(--display);font-size:24px;letter-spacing:-.02em;color:var(--ink);margin-bottom:6px}
 /* ------------------------------------------------------------------ Overlays */
 .pb .scrim{position:fixed;inset:0;background:rgba(17,17,17,.42);z-index:50;display:flex;align-items:flex-end;justify-content:center;
   animation:fade .15s ease}
@@ -338,7 +404,7 @@
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pb .scrim,.pb .sheet{animation:none}
 }
-.pb .sheet h2{font-family:var(--display);font-weight:800;font-size:44px;letter-spacing:-.035em;line-height:.95;margin:6px 0 0;color:var(--orange)}
+.pb .sheet h2{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.03em;line-height:1.05;margin:6px 0 0;color:var(--ink)}
 .pb .sheet .sub{font-family:var(--cond);font-weight:600;color:var(--ink);margin:8px 0 0;font-size:19px;line-height:1.3}
 .pb .board{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--orange);color:#fff;
   border-radius:20px;padding:16px 20px;margin:18px 0}
@@ -354,7 +420,7 @@
 .pb .li .n{flex:1;min-width:0}
 .pb .li .n small{display:block;color:var(--muted);font-size:14.5px}
 .pb .li.me .n{font-weight:700}
-.pb .li .pos{font-family:var(--display);font-weight:800;font-size:22px;color:var(--orange);width:26px;text-align:center}
+.pb .li .pos{font-family:var(--display);font-weight:800;font-size:22px;color:var(--ink);width:26px;text-align:center}
 .pb .note{background:var(--pill);border:1px solid #F0D9CC;border-radius:var(--r-md);padding:13px 15px;font-size:16px;margin:12px 0}
 .pb .note.blue{background:#EEF4FA;border-color:#D6E4F1}
 .pb .note.green{background:#EEF6F1;border-color:#D4E8DB}
@@ -459,6 +525,48 @@ Object.assign(I18N_EN, {
   "Dein Training": "Your training", "Offen für dich": "Open for you", "Beworben": "Applied", "Fällt aus": "Cancelled", "Andere Teams": "Other teams",
   "An diesem Tag gibt es keine Trainings.": "There are no trainings on this day.",
   "Voriger Monat": "Previous month", "Nächster Monat": "Next month",
+});
+// Menü, Heute, Club und Fotos
+Object.assign(I18N_EN, {
+  "Termine.": "Dates.", "Termine": "Dates", "Club": "Club", "Club.": "Club.", "Übersicht": "Overview", "Logins": "Sign-ins", "Meldungen": "Reports", "Meldungen ({})": "Reports ({})",
+  "Mehr": "More", "Liste": "List", "Spalten": "Columns", "Kalender": "Calendar", "Filter ({})": "Filter ({})", "Alle Karten": "All cards", "Neues Board": "New board", "Anzeigen": "Show",
+  "Schlagwort": "Tag", "Fertig": "Done", "Ansicht": "View", "Zeitraum": "Period", "Mitteilungen, {} neu": "Notifications, {} new", "Profil von {}": "Profile of {}",
+  "{} überfällig": "{} overdue", "Hauptnavigation": "Main navigation", "heute": "today", "morgen": "tomorrow", "dabei": "in", "heute, {}": "today, {}", "morgen, {}": "tomorrow, {}", "fällig {}": "due {}",
+  "überfällig seit {}": "overdue since {}", "Du": "You", "+ Aufgabe": "+ Task", "Jeden Tag": "Every day", "In den nächsten 7 Tagen": "In the next 7 days", "Ohne Termin": "No date",
+  "Wartet oder pausiert": "Waiting or paused", "Heute schon erledigt": "Already done today", "Zuletzt erledigt": "Recently done", "Alle {} anzeigen": "Show all {}",
+  "Weniger anzeigen": "Show less", "✓ Alle täglichen Aufgaben sind erledigt.": "✓ All daily tasks are done.", "Alles erledigt.": "All done.",
+  "Gerade gibt es nichts für dich zu tun. 🎾": "Nothing for you to do right now. 🎾", "Meine Meldungen": "My reports", "Noch keine Meldungen.": "No reports yet.",
+  "Etwas ist kaputt oder geht besser? Gern mit Foto.": "Something broken or could be better? Photos welcome.", "Schicht-Checklisten": "Shift checklists",
+  "Schicht-Checklisten, {} überfällig": "Shift checklists, {} overdue", "Checklisten deiner nächsten Schichten": "Checklists for your next shifts",
+  "Wer hat wie viel offen und wer hängt fest": "Who has how much open and who is stuck",
+  "Vorlagen für tägliche, wöchentliche und monatliche Aufgaben": "Templates for daily, weekly and monthly tasks", "Die letzten 60 erledigten Aufgaben": "The last 60 completed tasks",
+  "Person antippen, um ihre offenen Aufgaben zu sehen.": "Tap a person to see their open tasks.", "Deine Schicht heute": "Your shift today", "Deine nächste Schicht": "Your next shift",
+  "noch zusagen": "not confirmed yet", "Checkliste öffnen ({}/{})": "Open checklist ({}/{})", "Frühschicht, Details": "Early shift, details", "Spätschicht, Details": "Late shift, details",
+  "Zusatzschicht, Details": "Extra shift, details", "Schichten und Stunden pro Person": "Shifts and hours per person",
+  "Meine Schichten in den Kalender übernehmen": "Add my shifts to my calendar", "Noch keine Aufgaben": "No tasks yet", "Offene Plätze ({})": "Open spots ({})",
+  "Für dich offen ({})": "Open for you ({})", "Meine Trainings ({})": "My trainings ({})", "zuerst {}": "first {}", "nächste 14 Tage": "next 14 days", "nächste 7 Tage": "next 7 days",
+  "überfällige Aufgaben": "overdue tasks", "alles im Plan": "all on track", "ansehen": "view", "freie Trainingsplätze": "open training spots",
+  "{} Bewerbung wartet": "{} application waiting", "{} Bewerbungen warten": "{} applications waiting", "neue Meldungen": "new reports", "nichts Neues": "nothing new",
+  "Heute im Dienst": "On shift today", "Noch niemand eingeteilt": "Nobody assigned yet", "Für heute sind keine Schichten angelegt.": "No shifts have been set up for today.",
+  "Nächste Termine": "Next dates", "Turnier, läuft gerade": "Tournament, running now", "Turnier, {} dabei": "Tournament, {} signed up", "Heute noch {} Training": "{} more training today",
+  "Heute noch {} Trainings": "{} more trainings today", "Heute kein Training mehr": "No more training today", "Zum Trainingskalender": "Go to the training calendar",
+  "Früh, {}": "Early, {}", "Spät, {}": "Late, {}", "Zusatz, {}": "Extra, {}", "Platzbelegung": "Court bookings", "Playtomic ist noch nicht verbunden.": "Playtomic isn't connected yet.",
+  "Hier stehen später Auslastung, Buchungen und freie Plätze.": "Occupancy, bookings and free courts will show up here later.", "Was dafür fehlt": "What's missing",
+  "Playtomic verbinden": "Connect Playtomic",
+  "Damit die App eure Buchungen lesen darf, braucht sie einen Zugang von Playtomic.": "The app needs access from Playtomic to read your bookings.",
+  "Im Playtomic Manager in den Einstellungen nach „API“ oder „Integrationen“ suchen": "In Playtomic Manager, look for \"API\" or \"Integrations\" in the settings",
+  "Nichts gefunden? Bei eurem Ansprechpartner von Playtomic nach einem API-Zugang zum Lesen der Buchungen fragen": "Nothing there? Ask your Playtomic contact for API access to read your bookings",
+  "Die Zugangsdaten sicher aufheben. Sie kommen später nur in Supabase, nie in einen Chat und nie zu GitHub": "Keep the credentials safe. Later they only go into Supabase, never into a chat and never to GitHub",
+  "Club und Admin-Bereich öffnen": "Open club and admin area", "Foto": "Photo", "Fotos": "Photos", "Fotos (optional)": "Photos (optional)", "Foto ansehen": "View photo",
+  "Foto in groß": "Large photo", "Foto vom Club": "Photo of the club", "Foto vom Club ansehen": "View the photo of the club", "Foto vom Club hinzufügen": "Add a photo of the club",
+  "Anderes Foto wählen": "Choose another photo", "Foto löschen": "Delete photo", "Foto gelöscht": "Photo deleted", "Foto entfernen": "Remove photo", "Lädt …": "Loading …",
+  "Foto wird hochgeladen …": "Uploading photo …", "Fotos werden hochgeladen …": "Uploading photos …", "Foto gespeichert ✓": "Photo saved ✓", "Fotos gespeichert ✓": "Photos saved ✓",
+  "Das erste Foto steht groß auf der Karte.": "The first photo is shown large on the card.",
+  "Nur für euch in der App. Das erste Foto steht groß auf der Karte.": "Only for you in the app. The first photo is shown large on the card.",
+  "Einen Moment, das Foto wird noch vorbereitet …": "One moment, the photo is still being prepared …", "Wird gesendet …": "Sending …",
+  "Meldung gespeichert, aber ein Foto fehlt. Öffne sie und füge es noch einmal hinzu.": "Report saved, but one photo is missing. Open it and add the photo again.",
+  "Mehr als 10 Fotos gehen hier nicht. Lösche zuerst ein altes.": "No more than 10 photos here. Delete an old one first.",
+  "Dieses Bild kann nicht geöffnet werden.": "This image can't be opened.",
 });
 if (window.PBTournaments) Object.assign(I18N_EN, { ...window.PBTournaments.en, ...I18N_EN });   // Turniere: eigene Datei tournaments.js
 const LANG = (() => {
@@ -719,6 +827,25 @@ class SupabaseApi {
     await this.sb.storage.from("avatars").remove([`${pid}/avatar.jpg`]);
     const r = await this.sb.rpc("set_avatar", { p_player: pid, p_url: null }); if (r.error) throw r.error;
   }
+  // Fotos: Datei im nicht öffentlichen Speicher "fotos", Zuordnung in der Tabelle photos
+  async loadPhotos() { const { data, error } = await this.sb.from("photos").select("*").order("created_at").limit(5000); if (error) throw error; return data || []; }
+  async photoUrls(paths) {
+    const { data, error } = await this.sb.storage.from("fotos").createSignedUrls(paths, 3600); if (error) throw error;
+    return Object.fromEntries((data || []).filter(x => x.signedUrl).map(x => [x.path, x.signedUrl]));
+  }
+  async addPhoto(ref, blob) {
+    const path = `${st.me.id}/${crypto.randomUUID()}.jpg`, box = this.sb.storage.from("fotos");
+    const { error } = await box.upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" }); if (error) throw error;
+    try { await this.must(this.sb.from("photos").insert({ ...ref, path, created_by: st.me.id }).select("id"), "Nicht erlaubt."); }
+    catch (e) { await box.remove([path]).catch(() => {}); throw e; }
+  }
+  async removePhotos(list) {
+    if (!list.length) return;
+    await this.must(this.sb.from("photos").delete().in("id", list.map(x => x.id)).select("id"), "Nicht erlaubt.");
+    await this.sb.storage.from("fotos").remove(list.map(x => x.path)).catch(() => {});
+  }
+  // Dateien entfernen, deren Einträge mit der Aufgabe oder dem Event schon weg sind
+  async dropFiles(list) { if (list.length) await this.sb.storage.from("fotos").remove(list.map(x => x.path)).catch(() => {}); }
   async setLanguage(l) { const { error } = await this.sb.rpc("set_my_language", { p_lang: l }); if (error) throw error; }
   async loadBoards() { const { data, error } = await this.sb.from("boards").select("*").eq("archived", false).order("sort").order("name"); if (error) throw error; return data; }
   async saveBoard(id, row) {
@@ -1173,7 +1300,7 @@ function viewApps() {
       <span class="pd"><b>${esc(i.team.name)}</b> <small>${fShort(i.s.starts_at)}, ${fTime(i.s.starts_at)} Uhr</small></span>
       <span class="status" style="margin:0;text-align:right"><i></i>${st_[1]}</span></button>`;
   };
-  return `<div class="wrap"><h1 class="display sm">Bewerbungen.</h1>
+  return `<div class="wrap">
     ${up.length ? `<p class="intro">Bezahlt wird direkt an die Person, für die du einspringst – 25 € pro Training.</p>` + up.map(item).join("")
       : `<div class="empty"><b>Noch keine Bewerbungen.</b>Unter „Für dich offen“ findest du freie Plätze.</div>`}
     ${past.length ? `<h3 class="day">Vergangen</h3>` + past.slice(-10).reverse().map(item).join("") : ""}</div>`;
@@ -1192,7 +1319,7 @@ function viewProfile() {
     ${pushBlock()}
     ${langBlock()}
     <div class="actions">
-      ${me.is_admin ? `<button class="cta dark block" data-go="admin">Admin-Bereich öffnen</button>` : ""}
+      ${me.is_admin ? `<button class="cta dark block" data-go="admin">Club und Admin-Bereich öffnen</button>` : ""}
       <button class="cta ghost block" data-act="logout">Abmelden</button>
       ${st.api.demo ? `<button class="cta ghost block" data-act="reset">Demo zurücksetzen</button>` : ""}
     </div>
@@ -1201,7 +1328,6 @@ function viewProfile() {
 
 function viewAdmin() {
   const d = st.data, t = st.adminTab;
-  const tab = (k, l) => `<button class="chip" aria-pressed="${t === k}" data-atab="${k}">${l}</button>`;
   let body = "";
   if (t === "offen") {
     const list = d.sessions.filter(s => new Date(s.ends_at) > new Date()).map(info).filter(i => i.open > 0 && !i.s.cancelled && i.waiting.length);
@@ -1220,8 +1346,7 @@ function viewAdmin() {
       <input class="search" placeholder="Name suchen" data-psearch value="${esc(st.pq || "")}">
       <div class="list" id="plist">${st.adminPlayers ? playerRows() : '<div class="li">Lädt …</div>'}</div>`;
   }
-  return `<div class="wrap"><h1 class="display sm">Admin.</h1>
-    <div class="chips" style="margin:6px 0 14px;flex-wrap:wrap">${tab("offen", "Zuordnen")}${tab("termine", "Termine")}${tab("spieler", "Spieler")}${st.api.loginStatus ? tab("anmeldung", "Anmeldungen") : ""}</div>${body}</div>`;
+  return `<div class="wrap">${body}</div>`;
 }
 function playerRows() {
   const d = st.data, q = (st.pq || "").toLowerCase();
@@ -1244,6 +1369,7 @@ function openSheet(html) {
   const sh = el.querySelector(".sheet"), keepTop = sh.scrollTop;
   swipeToClose(el, sh);
   sh.focus({ preventScroll: true }); sh.scrollTop = keepTop;
+  showPhotos();
 }
 // Fenster nach unten wegwischen (wie bei iPhone-Fenstern)
 function swipeToClose(scrim, sh) {
@@ -1471,6 +1597,7 @@ async function reload() {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-tro], button"); if (!b || !b.closest(".pb") || !st.me) return;
   const D = b.dataset;
+  const inTour = D.nav === "termine" && st.view === "turniere" && tour?.inside();   // aus einem offenen Turnier zurück zur Turnierliste
   if (tour?.click(D, b)) return;
   if (D.coachAdd) { coachAddSheet(D.coachAdd); return; }
   if (D.ttab) { st.teamsTab = D.ttab; render(true); return; }
@@ -1488,14 +1615,15 @@ document.addEventListener("click", e => {
   if (D.guest) { guestSheet(D.guest); return; }
   if (sugClick(D)) return;
   if (D.paysave) { savePayForm(); return; }
-  if (avatarClick(D)) return;
+  if (avatarClick(D) || photoClick(D)) return;
+  if (D.clubpt) return playtomicSheet();
+  if (D.clubtour) { st.view = "turniere"; render(); toTop(); tour.click({ tuopen: D.clubtour }, b); return; }
   if (chatClick(D, b) || shiftClick(D, b) || notionClick(D) || boardClick(D, b) || loginClick(D) || pushClick(D) || replClick(D, b) || eventClick(D, b) || taskClick(D, b) || noteClick(D)) return;
   if (D.open) { st.openSid = D.open; return detailSheet(D.open); }
   if ("close" in D) { st.openSid = null; return closeSheet(); }
-  if ("menu" in D) { st.menuOpen = !st.menuOpen; return render(true); }
-  if (D.nav) { st.view = D.nav; st.menuOpen = false; closeSheet(); render(); return toTop(); }
+  if (D.nav) { if (D.free) { st.trF = "open"; st.trDay = null; } if (!inTour) goNav(D.nav); closeSheet(); render(); return toTop(); }
   if (D.go === "report") return reportSheet();
-  if (D.go === "admin") { st.view = "admin"; render(); return toTop(); }
+  if (D.go === "admin") { goNav("club"); render(); return toTop(); }
   if (D.f) { st.f[D.f] = D.v; return render(true); }
   if (D.toggle) { st.f[D.toggle] = !st.f[D.toggle]; return render(true); }
   if (D.apply) return applySheet(D.apply);
@@ -1525,7 +1653,7 @@ document.addEventListener("click", e => {
   });
   if (D.unassign) return run(async () => { await st.api.unassign(st.me, D.unassign); toast("Zuordnung gelöst"); });
   if (D.cancel) return run(async () => { await st.api.setCancelled(st.me, D.cancel, D.v === "true"); toast(D.v === "true" ? "Training abgesagt" : "Training wieder angesetzt"); });
-  if (D.atab) { st.adminTab = D.atab; if (D.atab === "spieler" && !st.adminPlayers) loadAdminPlayers(); if (D.atab === "anmeldung") loadLoginStatus(); return render(); }
+  if (D.atab) { closeSheet(); st.view = "admin"; st.adminTab = D.atab; if (D.atab === "spieler" && !st.adminPlayers) loadAdminPlayers(); if (D.atab === "anmeldung") loadLoginStatus(); return render(); }
   if (D.pedit) return playerSheet(D.pedit);
   if (D.act === "logout") return (async () => { if (st.push === "on") await Promise.race([pushDisable().catch(() => {}), new Promise(r => setTimeout(r, 2500))]); await st.api.signOut(); st.me = null; st.adminPlayers = null; boot(); })();
   if (D.act === "reset") { st.api.reset(); location.reload(); }
@@ -1533,7 +1661,9 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => { if (!e.target.closest(".pb")) return;
   if (e.target.matches("[data-psearch]")) { st.pq = e.target.value; const l = $("#plist"); if (l) l.innerHTML = playerRows(); }
 });
-document.addEventListener("change", e => { if (e.target.closest(".pb") && e.target.matches("[data-ateam]")) { st.adminTeam = e.target.value; render(); } });
+document.addEventListener("change", e => { if (e.target.matches(".pb [data-kbsel]")) { st.boardId = e.target.value; st.boardTag = null; return render(true); }
+  if (e.target.closest(".pb") && e.target.matches("[data-ateam]")) { st.adminTeam = e.target.value; render(); } });
+document.addEventListener("toggle", e => { const k = e.target.dataset?.fold; if (k) { (st.folds ||= {})[k] = e.target.open; if (e.target.open) showPhotos(); } }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#scrim")) { st.openSid = null; closeSheet(); } });
 async function loadAdminPlayers() { try { st.adminPlayers = await st.api.adminPlayers(); } catch (e) { toast(friendly(e)); st.adminPlayers = []; } render(); }
 
@@ -1566,7 +1696,8 @@ const WD = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 .pb button.card.tcard{cursor:pointer}
 .pb .tsum{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
 .pb .tsum div{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 12px}
-.pb .tsum b{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1;color:var(--orange)}
+.pb .tsum b{display:block;font-family:var(--display);font-weight:800;font-size:28px;line-height:1;color:var(--ink)}
+.pb .tsum b span{display:inline;font:inherit;color:inherit;margin:0}
 .pb .tsum b.ok{color:var(--ok)} .pb .tsum b.bad{color:var(--need)}
 .pb .tsum span{display:block;font-family:var(--cond);font-weight:600;color:var(--muted);font-size:15px;line-height:1.2;margin-top:4px}`;
   document.head.appendChild(el);
@@ -1592,7 +1723,7 @@ function tIndex() {
 async function loadTasks() {
   if (!st.me?.is_staff || !st.api.loadTasks) { st.tasks = null; return; }
   try { await st.api.runReminders?.(); } catch (e) { /* Erinnerungen sind optional */ }
-  try { st.tasks = await st.api.loadTasks(st.me); tIndex(); if (st.api.loadBoards) st.boards = await st.api.loadBoards(); await loadSuggestions(); await loadEvents(); }
+  try { st.tasks = await st.api.loadTasks(st.me); tIndex(); if (st.api.loadBoards) st.boards = await st.api.loadBoards(); await loadSuggestions(); await loadEvents(); await Promise.all([loadSoonShifts(), loadPhotos()]); }
   catch (e) { console.error(e); toast(friendly(e)); }
 }
 function tInfo(t) {
@@ -1615,68 +1746,101 @@ function tDue(t) {
   if (t.occurrence_date) return t.occurrence_date === isoToday() ? "heute" : fShort(t.occurrence_date + "T12:00:00Z");
   return "";
 }
-function tCard(t) {
-  const i = tInfo(t), due = tDue(t);
-  const who = i.owner ? esc(i.owner.name) : "Alle Mitarbeiter";
-  return `<button class="card tcard ${TSCLS[t.status]}" data-topen="${t.id}" style="text-align:left"><span class="edge"></span>
-    <span class="body" style="display:flex"><span class="info" style="display:block">
-      <span class="eyebrow" style="display:block">${t.recurring_id ? "Daily To-do" : t.event_id ? "Event: " + esc(st.events?.byId[t.event_id]?.title || "") : esc(i.cat?.name || "Aufgabe")}</span>
-      <span class="team" style="display:block;font-size:22px">${esc(t.title)}${t.priority !== "normal" ? `<span class="prio ${t.priority}">${TPRIO[t.priority]}</span>` : ""}</span>
-      <span class="when ${i.late ? "due-late" : ""}" style="display:block">${who}${due ? `, fällig ${due}` : ""}${i.late ? " – überfällig" : ""}</span>
-      <span class="status" style="display:inline-flex"><i></i>${TSTAT[t.status]}${t.status === "blockiert" && t.blocked_reason ? `: ${esc(t.blocked_reason)}` : ""}</span>
-      ${i.checks.length ? `<span class="bar-p" style="display:block"><i style="width:${Math.round(100 * i.done / i.checks.length)}%"></i></span><small style="color:var(--muted)">${i.done} von ${i.checks.length} erledigt</small>` : ""}
-    </span></span></button>`;
+function tCard(t, all) {
+  const i = tInfo(t), due = tDue(t), kind = t.shift_id ? "" : t.recurring_id ? "Daily To-do" : t.event_id ? esc(st.events?.byId[t.event_id]?.title || "Event") : esc(i.cat?.name || "");
+  const who = !i.owner ? "Alle Mitarbeiter" : i.owner.id === st.me.id ? (all === true ? "Du" : "") : esc(i.owner.name);
+  const meta = [t.status === "blockiert" ? `<b>Wartet auf Rückmeldung</b>${t.blocked_reason ? `: ${esc(t.blocked_reason)}` : ""}` : t.status === "in_bearbeitung" || t.status === "on_hold" ? `<b>${TSTAT[t.status]}</b>` : "", i.late ? `<b class="due-late">überfällig${due ? ` seit ${due}` : ""}</b>` : due ? `fällig ${due}` : "", who, kind].filter(Boolean);
+  return `<button class="card tcard ${TSCLS[t.status]}" data-topen="${t.id}"><span class="edge"></span><span class="body tc">
+      <span class="n"><span class="tt"><span>${esc(t.title)}</span>${t.priority !== "normal" ? `<span class="prio ${t.priority}">${TPRIO[t.priority]}</span>` : ""}</span>
+      ${meta.length ? `<span class="meta">${meta.map(x => `<span>${x}</span>`).join("")}</span>` : ""}</span>
+      ${t.status === "erledigt" ? '<span class="frac" style="color:var(--ok)">✓</span>' : i.checks.length ? `<span class="frac" aria-label="${i.done} von ${i.checks.length} erledigt">${i.done}/${i.checks.length}</span>` : ""}</span></button>`;
+}
+// Abschnitt mit Überschrift; lange Listen sind gekürzt und lassen sich aufklappen
+function section(key, title, L, { max = 8, bad, card = tCard } = {}) {
+  if (!L.length) return "";
+  const all = st.more?.[key], show = all ? L : L.slice(0, max);
+  return `<h3 class="day${bad ? " bad" : ""}"><span>${title}</span><span class="c">${L.length}</span></h3>${show.map(x => card(x)).join("")}${L.length > max ? `<button class="more" data-more="${key}">${all ? "Weniger anzeigen" : `Alle ${L.length} anzeigen`}</button>` : ""}`;
+}
+// Zugeklappter Abschnitt: steht da, drängt sich aber nicht auf. Bleibt beim Neuzeichnen offen.
+const fold = (key, title, html) => `<details class="fold" data-fold="${key}"${st.folds?.[key] ? " open" : ""}><summary>${title}</summary><div style="padding-bottom:12px">${html}</div></details>`;
+const foldList = (key, title, L, card = tCard) => L.length ? fold(key, `<span><span>${title}</span> <span style="color:var(--muted)">${L.length}</span></span>`, L.map(x => card(x)).join("")) : "";
+
+/* ---------- Schichten der nächsten 14 Tage: für „Heute“ und den Club */
+async function loadSoonShifts() {
+  if (!st.api.loadShifts) { st.soon = null; return; }
+  try { st.soon = await st.api.loadShifts(addDays(isoToday(), -1), addDays(isoToday(), 14)); } catch (e) { console.error(e); st.soon = null; }
+}
+const shiftById = id => st.shifts?.list?.find(x => x.id === id) || st.soon?.find(x => x.id === id);
+const myNextShift = () => (st.soon || []).filter(s => s.player_id === st.me.id && new Date(s.ends_at) > new Date()).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+const shiftTasks = s => st.tasks?.list.find(t => t.shift_id === s.id);
+// Die eigene Schicht ist das Erste, was man sieht: heute groß, später als eine Zeile
+function shiftHero(big) {
+  const s = myNextShift(); if (!s) return "";
+  const today = s.day === isoToday() || new Date(s.starts_at) <= new Date(), t = shiftTasks(s), i = t && tInfo(t), todo = t && t.status !== "erledigt" && i.checks.length;
+  const time = `${fTime(s.starts_at)}–${fTime(s.ends_at)}${today ? " Uhr" : ""}`, kind = `${SKIND[s.kind]}schicht`;
+  if (!today && !big) return `<button class="nextc go" data-shift="${s.id}"><span><small>Deine nächste Schicht</small><b>${fShort(s.day + "T12:00:00Z")}, ${time}</b></span>${s.agreed_at ? "" : '<b class="due-late">noch zusagen</b>'}</button>`;
+  return `<div class="heroc"><small>${today ? "Deine Schicht heute" : "Deine nächste Schicht"}</small><b>${today ? "" : fShort(s.day + "T12:00:00Z") + ", "}${time}</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${!s.agreed_at ? `<button class="cta primary small" data-shagree="${s.id}">Schicht zusagen</button>` : today && todo ? `<button class="cta primary small" data-topen="${t.id}">Checkliste öffnen (${i.done}/${i.checks.length})</button>` : ""}
+      <button class="cta ghost small" data-shift="${s.id}">${kind}, Details</button></div></div>`;
 }
 
 function viewToday() {
   if (!st.tasks) return '<div class="wrap"><div class="loading">Lädt …</div></div>';
-  const today = isoToday(), L = st.tasks.list;
+  const today = isoToday(), L = st.tasks.list, sh = myNextShift(), shT = sh && shiftTasks(sh);
+  const open = L.filter(t => !t.recurring_id && t.status !== "erledigt" && relevantToMe(t) && t !== shT && !laterShift(t));
   const daily = L.filter(t => t.recurring_id && t.occurrence_date === today && (!t.owner_id || t.owner_id === st.me.id || canManage()));
-  const open = L.filter(t => !t.recurring_id && t.status !== "erledigt" && relevantToMe(t));
   const lateDaily = L.filter(t => t.recurring_id && t.occurrence_date < today && t.status !== "erledigt" && (!t.owner_id || t.owner_id === st.me.id));
-  const late = open.filter(t => tInfo(t).late).concat(lateDaily).sort(byUrgency);
-  const blocked = open.filter(t => t.status === "blockiert" && !tInfo(t).late);
-  const onhold = open.filter(t => t.status === "on_hold");
-  const next = open.filter(t => t.status !== "blockiert" && t.status !== "on_hold" && !tInfo(t).late).sort(byUrgency);
-  const dDone = daily.filter(t => t.status === "erledigt").length;
-  return `<div class="wrap"><h1 class="display sm">Heute.</h1>
-    <p class="intro">${fDay(new Date())}</p>
-    ${sugTodayBlock()}
-    <div class="tsum"><div><b class="${daily.length && dDone === daily.length ? "ok" : ""}">${dDone}/${daily.length}</b><span>Daily To-dos</span></div>
-      <div><b>${open.length}</b><span>offene Aufgaben</span></div>
-      <div><b class="${late.length ? "bad" : "ok"}">${late.length}</b><span>überfällig</span></div></div>
-    <button class="cta ${canManage() ? "primary" : "ghost"}" data-tnew style="margin-bottom:6px">${canManage() ? "Neue Aufgabe" : "Eigene Aufgabe notieren"}</button>
-    ${late.length ? `<h3 class="day">Überfällig</h3>${late.map(tCard).join("")}` : ""}
-    <h3 class="day">Daily To-dos</h3>${daily.length ? daily.map(tCard).join("") : '<p class="lead">Für heute ist nichts geplant.</p>'}
-    ${blocked.length ? `<h3 class="day">Wartet auf Rückmeldung</h3>${blocked.map(tCard).join("")}` : ""}
-    ${onhold.length ? `<h3 class="day">On Hold</h3>${onhold.map(tCard).join("")}` : ""}
-    <h3 class="day">Als Nächstes</h3>${next.length ? next.slice(0, 20).map(tCard).join("") : '<p class="lead">Keine offenen Aufgaben. 🎾</p>'}
+  const late = open.filter(t => tInfo(t).late).concat(lateDaily).sort(byUrgency), rest = open.filter(t => !tInfo(t).late).sort(byUrgency);
+  const wait = rest.filter(t => t.status === "blockiert" || t.status === "on_hold"), next = rest.filter(t => !wait.includes(t));
+  const dOpen = daily.filter(t => t.status !== "erledigt").sort(byUrgency), dDone = daily.filter(t => t.status === "erledigt");
+  const mySug = (st.suggestions || []).filter(x => x.author_id === st.me.id).slice(0, 5);
+  return `<div class="wrap"><div class="ph"><div><h1 class="display sm">Heute.</h1><p>${fDay(new Date())}</p></div><button class="cta small dark" data-tnew>+ Aufgabe</button></div>
+    ${shiftHero()}
+    ${section("h-late", "Überfällig", late, { max: 3, bad: true })}
+    ${section("h-daily", "Jeden Tag", dOpen)}
+    ${daily.length && !dOpen.length ? '<p class="lead" style="margin:18px 0 0">✓ Alle täglichen Aufgaben sind erledigt.</p>' : ""}
+    ${section("h-next", "Als Nächstes", next, { max: 5 })}
+    ${!late.length && !dOpen.length && !next.length ? '<div class="empty"><b>Alles erledigt.</b>Gerade gibt es nichts für dich zu tun. 🎾</div>' : ""}
+    <div style="height:14px"></div>
+    ${foldList("h-wait", "Wartet oder pausiert", wait)}
+    ${foldList("h-done", "Heute schon erledigt", dDone)}
+    ${foldList("h-sug", "Meine Meldungen", mySug, sugCard)}
+    ${st.suggestions ? '<button class="nextc go" data-sugnew="1" style="margin-top:12px"><span><b>Problem oder Idee melden</b><small>Etwas ist kaputt oder geht besser? Gern mit Foto.</small></span></button>' : ""}
   </div>`;
 }
+// Checklisten kommender Schichten: erst am Tag selbst wichtig
+const laterShift = t => !!t.shift_id && !tInfo(t).late && (t.due_at ? isoDay(new Date(t.due_at)) : t.occurrence_date || "") > addDays(isoToday(), 1);
 
 function viewTasks() {
   if (!st.tasks) return '<div class="wrap"><div class="loading">Lädt …</div></div>';
   const f = st.tf || (st.tf = { scope: "mine" }), mgr = canManage();
-  if (!mgr && (f.scope === "all" || f.scope === "tpl" || f.scope === "sug")) f.scope = "mine";
-  const tabs = [["mine", "Meine"], ...(mgr ? [["all", "Alle"], ["team", "Team"]] : []), ["done", "Erledigt"], ...(mgr ? [["tpl", "Wiederkehrend"], ["sug", "Vorschläge" + ((st.suggestions || []).filter(x => x.status === "neu").length ? ` (${(st.suggestions || []).filter(x => x.status === "neu").length})` : "")]] : [])];
-  if (!mgr && f.scope === "team") f.scope = "mine";
-  let body, body0 = "";
-  if (f.scope === "tpl") body = viewTemplates();
-  else if (f.scope === "sug") body = viewSuggestions();
-  else if (f.scope === "team") body = viewTeam();
-  else {
-    let L = st.tasks.list.filter(t => !t.recurring_id);
-    if (f.scope === "done") L = L.filter(t => t.status === "erledigt").sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || "")).slice(0, 60);
-    else L = L.filter(t => t.status !== "erledigt" && (f.scope === "all" || relevantToMe(t))
-      && (f.scope !== "all" || !f.who || t.owner_id === f.who || (st.tasks.parts[t.id] || []).includes(f.who))).sort(byUrgency);
-    if (f.scope === "all" && f.who) body0 = `<div class="chips" style="margin-bottom:12px"><button class="chip" aria-pressed="true" data-twhoclear="1">Nur ${esc(st.data.player[f.who]?.name || "")} ✕</button></div>`;
-    body = L.length ? L.map(tCard).join("") : `<div class="empty"><b>${f.scope === "done" ? "Noch nichts erledigt." : "Alles erledigt."}</b>${f.scope === "done" ? "" : "Keine offenen Aufgaben."}</div>`;
+  if (!mgr && f.scope !== "done") f.scope = "mine";
+  const add = `<button class="cta small ${mgr ? "primary" : "dark"}" data-tnew>${mgr ? "Neue Aufgabe" : "Eigene Aufgabe notieren"}</button>`;
+  if (f.scope === "tpl") return `<div class="wrap"><button class="cta small primary" data-tplnew style="margin-bottom:14px">Neue Daily-Vorlage</button>${viewTemplates()}</div>`;
+  if (f.scope === "sug") return `<div class="wrap">${viewSuggestions()}</div>`;
+  if (f.scope === "team") return `<div class="wrap"><p class="lead">Person antippen, um ihre offenen Aufgaben zu sehen.</p>${viewTeam()}</div>`;
+  const all = f.scope === "all", base = st.tasks.list.filter(t => !t.recurring_id);
+  if (f.scope === "done") {
+    const D = base.filter(t => t.status === "erledigt").sort((a, b) => (b.completed_at || "").localeCompare(a.completed_at || "")).slice(0, 60);
+    return `<div class="wrap">${section("t-done", "Zuletzt erledigt", D, { max: 20, card: t => tCard(t, true) }) || '<div class="empty"><b>Noch nichts erledigt.</b></div>'}</div>`;
   }
-  return `<div class="wrap"><h1 class="display sm">Aufgaben.</h1>
-    <div class="chips" style="margin:6px 0 14px;flex-wrap:wrap">${tabs.map(([k, l]) => `<button class="chip" aria-pressed="${f.scope === k}" data-tfscope="${k}">${l}</button>`).join("")}</div>
-    ${f.scope === "tpl" ? '<button class="cta primary" data-tplnew style="margin-bottom:14px">Neue Daily-Vorlage</button>'
-      : `<button class="cta ${mgr ? "primary" : "ghost"}" data-tnew style="margin-bottom:14px">${mgr ? "Neue Aufgabe" : "Eigene Aufgabe notieren"}</button>`}
-    ${body0}${body}</div>`;
+  const who = all && f.who, L = base.filter(t => t.status !== "erledigt" && (all ? !who || t.owner_id === who || (st.tasks.parts[t.id] || []).includes(who) : relevantToMe(t))).sort(byUrgency);
+  // Schicht-Checklisten stehen gesammelt am Ende: in „Alle“ immer, in „Meine“ nur die der kommenden Tage
+  const shiftL = L.filter(t => t.shift_id && (all || laterShift(t))).sort((a, b) => (a.due_at || "").localeCompare(b.due_at || "")), W = L.filter(t => !shiftL.includes(t));
+  const wait = W.filter(t => (t.status === "blockiert" || t.status === "on_hold") && !tInfo(t).late), R = W.filter(t => !wait.includes(t));
+  const day = t => t.due_at ? isoDay(new Date(t.due_at)) : t.occurrence_date || "", today = isoToday(), week = addDays(today, 7), c = { card: t => tCard(t, all) };
+  const G = [["late", "Überfällig", t => tInfo(t).late, { bad: true }], ["today", "Heute", t => day(t) && day(t) <= today], ["week", "In den nächsten 7 Tagen", t => day(t) && day(t) <= week], ["later", "Später", t => day(t)], ["none", "Ohne Termin", () => true]];
+  const used = new Set(), body = G.map(([k, l, test, o]) => { const X = R.filter(t => !used.has(t) && test(t)); X.forEach(t => used.add(t)); return section("t-" + k, l, X, { max: k === "late" ? 6 : 8, ...c, ...o }); }).join("");
+  const lateS = shiftL.filter(t => tInfo(t).late).length;
+  return `<div class="wrap"><div class="tools">${add}${who ? `<div class="chips"><button class="chip" aria-pressed="true" data-twhoclear="1">Nur ${esc(st.data.player[who]?.name || "")} ✕</button></div>` : ""}</div>
+    ${body || '<div class="empty"><b>Alles erledigt.</b>Keine offenen Aufgaben.</div>'}<div style="height:14px"></div>
+    ${foldList("t-wait", "Wartet oder pausiert", wait, c.card)}
+    ${shiftL.length ? foldList("t-shift", all ? (lateS ? `Schicht-Checklisten, ${lateS} überfällig` : "Schicht-Checklisten") : "Checklisten deiner nächsten Schichten", shiftL, c.card) : ""}</div>`;
+}
+function taskMoreSheet() {
+  const f = st.tf?.scope, row = (k, l, t) => `<button class="nextc go" data-tfscope="${k}"${f === k ? ' aria-current="page"' : ""}><span><b>${l}</b><small>${t}</small></span></button>`;
+  openSheet(`<h2>Mehr</h2><div style="margin-top:16px">${row("team", "Team", "Wer hat wie viel offen und wer hängt fest")}${row("tpl", "Wiederkehrend", "Vorlagen für tägliche, wöchentliche und monatliche Aufgaben")}${row("done", "Erledigt", "Die letzten 60 erledigten Aufgaben")}</div>
+    <div class="actions"><button class="cta ghost" data-close>Schließen</button></div>`);
 }
 
 function viewTeam() {
@@ -1716,7 +1880,7 @@ function taskSheet(id) {
   const parts = (st.tasks.parts[id] || []).map(p => esc(st.data.player[p]?.name || "")).join(", ");
   const coms = (st.tasks.comments[id] || []).map(c => `<div class="li">${av(c.author_id)}<span class="n">${esc(c.body)}<small>${esc(st.data.player[c.author_id]?.name || "")}, ${fStamp(c.created_at)}</small></span></div>`).join("");
   st.openSid = null; st.openEid = null;
-  openSheet(`<h2 style="font-size:34px">${esc(t.title)}</h2>
+  openSheet(`<h2>${esc(t.title)}</h2>
     <p class="sub">${t.recurring_id ? "Wiederkehrend" : esc(i.cat?.name || "Aufgabe")}${t.priority !== "normal" ? `<span class="prio ${t.priority}">${TPRIO[t.priority]}</span>` : ""}</p>
     ${t.board_id ? boardChips(t) : ""}
     <div class="list" style="margin-top:14px">
@@ -1728,6 +1892,7 @@ function taskSheet(id) {
     </div>
     ${t.description ? `<p style="margin:14px 0 0;white-space:pre-wrap">${esc(t.description)}</p>` : ""}
     ${(t.tags || []).length ? `<div class="tgs" style="margin-top:10px">${t.tags.map(tagPill).join("")}</div>` : ""}
+    ${photoBlock("task_id", id, t.status !== "erledigt")}
     ${notesBlock(t, mgr || !!t.board_id || t.owner_id === st.me.id || t.created_by === st.me.id)}
     <h3 class="sec">Status</h3>
     <div class="chips" style="flex-wrap:wrap">${Object.keys(TSTAT).map(k => `<button class="chip" aria-pressed="${t.status === k}" data-tstatus="${k}" data-id="${id}">${TSTAT[k]}</button>`).join("")}</div>
@@ -1869,9 +2034,11 @@ function saveTplForm(id) {
 
 // Klicks im Mitarbeiter-Bereich. Gibt true zurück, wenn behandelt.
 function taskClick(D, b) {
-  if (!st.tasks && !D.tfscope) return false;
+  if (!st.tasks && !D.tfscope && !D.more) return false;
   if (D.topen) { taskSheet(D.topen); return true; }
-  if (D.tfscope) { (st.tf ||= {}).scope = D.tfscope; render(true); return true; }
+  if (D.tfscope) { closeSheet(); st.tf = { scope: D.tfscope }; st.view = "tasks"; render(); toTop(); return true; }
+  if (D.tmore) { taskMoreSheet(); return true; }
+  if (D.more) { (st.more ||= {})[D.more] = !st.more[D.more]; render(true); return true; }
   if ("tnew" in D) { taskForm(null); return true; }
   if (D.tedit) { taskForm(D.tedit); return true; }
   if (D.tstatus) {
@@ -1906,8 +2073,8 @@ function taskClick(D, b) {
       <div class="actions"><button class="cta danger" data-tdelok="${D.tdel}">Ja, löschen</button><button class="cta ghost" data-topen="${D.tdel}">Zurück</button></div>`);
     st.openTid = null; return true;
   }
-  if (D.tdelok) { run(async () => { await st.api.deleteTask(D.tdelok); closeSheet(); toast("Gelöscht"); }); return true; }
-  if (D.twho) { st.tf = { scope: "all", who: D.twho }; render(true); return true; }
+  if (D.tdelok) { run(async () => { const P = photosOf("task_id", D.tdelok); await st.api.deleteTask(D.tdelok); await st.api.dropFiles?.(P); closeSheet(); toast("Gelöscht"); }); return true; }
+  if (D.twho) { st.tf = { scope: "all", who: D.twho }; render(); toTop(); return true; }
   if (D.twhoclear) { st.tf.who = null; render(true); return true; }
   if ("tplnew" in D) { tplSheet(null); return true; }
   if (D.tpledit) { tplSheet(D.tpledit); return true; }
@@ -1986,26 +2153,26 @@ function evInfo(e) {
 }
 const evWhen = e => `${fDay(e.starts_at)}, ${fTime(e.starts_at)}${e.ends_at ? `–${fTime(e.ends_at)}` : ""} Uhr`;
 function eventCard(e) {
-  const i = evInfo(e), m = e.manager_id ? st.data.player[e.manager_id]?.name : "";
+  const i = evInfo(e), m = e.manager_id ? st.data.player[e.manager_id]?.name : "", ph = photosOf("event_id", e.id)[0];
   const warn = [i.late ? `${i.late} überfällig` : "", i.free ? `${i.free} ohne Zuständigen` : ""].filter(Boolean).join(", ");
-  return `<button class="card tcard ${ESCLS[e.status]}" data-eopen="${e.id}" style="text-align:left"><span class="edge"></span>
+  return `<button class="card tcard ${ESCLS[e.status]}" data-eopen="${e.id}"><span class="edge"></span>
+    ${ph ? `<span class="cover"><img data-ph="${esc(ph.path)}" alt=""></span>` : ""}
     <span class="body" style="display:flex"><span class="info" style="display:block">
-    <span class="eyebrow" style="display:block">${ETYPE[e.event_type]}</span>
-    <span class="team" style="display:block;font-size:22px">${esc(e.title)}</span>
-    <span class="when" style="display:block">${evWhen(e)}${m ? ` – ${esc(m)}` : ""}</span>
-    <span class="status" style="display:inline-flex"><i></i>${ESTAT[e.status]}${warn ? ` – <span class="due-late">${warn}</span>` : ""}</span>
+    <span class="team" style="display:block">${esc(e.title)}</span>
+    <span class="when" style="display:block;color:var(--ink)">${evWhen(e)}</span>
+    <span class="meta"><span>${ETYPE[e.event_type]}</span>${m ? `<span>${esc(m)}</span>` : ""}<span>${ESTAT[e.status]}</span></span>
+    ${warn ? `<span class="meta"><b class="due-late">${warn}</b></span>` : ""}
     ${i.T.length ? `<span class="bar-p" style="display:block"><i style="width:${Math.round(100 * i.done / i.T.length)}%"></i></span><small style="color:var(--muted)">${i.done} von ${i.T.length} Aufgaben erledigt</small>` : '<small style="color:var(--muted)">Noch keine Aufgaben</small>'}
     </span></span></button>`;
 }
 function viewEvents() {
-  if (!st.events) return '<div class="wrap"><h1 class="display sm">Events.</h1><div class="empty"><b>Events sind noch nicht eingerichtet.</b>Bitte das Datenbank-Update für Events einspielen.</div></div>';
+  if (!st.events) return '<div class="wrap"><div class="empty"><b>Events sind noch nicht eingerichtet.</b>Bitte das Datenbank-Update für Events einspielen.</div></div>';
   const f = st.ef || (st.ef = { scope: "next" }), now = Date.now();
   const end = e => new Date(e.ends_at || e.starts_at).getTime() + 6 * 36e5;
   let L = st.events.list.filter(e => f.scope === "past" ? end(e) < now : end(e) >= now);
   L.sort((a, b) => f.scope === "past" ? b.starts_at.localeCompare(a.starts_at) : a.starts_at.localeCompare(b.starts_at));
-  return `<div class="wrap"><h1 class="display sm">Events.</h1>
-    <div class="chips" style="margin:6px 0 14px;flex-wrap:wrap"><button class="chip" aria-pressed="${f.scope === "next"}" data-efscope="next">Kommend</button><button class="chip" aria-pressed="${f.scope === "past"}" data-efscope="past">Vergangen</button></div>
-    ${canManage() ? '<button class="cta primary" data-enew="1" style="margin-bottom:14px">Neues Event</button>' : ""}
+  return `<div class="wrap"><div class="tools"><div class="chips"><button class="chip" aria-pressed="${f.scope === "next"}" data-efscope="next">Kommend</button><button class="chip" aria-pressed="${f.scope === "past"}" data-efscope="past">Vergangen</button></div>
+    ${canManage() ? '<button class="cta small primary" data-enew="1">Neues Event</button>' : ""}</div>
     ${L.length ? L.map(eventCard).join("") : `<div class="empty"><b>${f.scope === "past" ? "Noch keine vergangenen Events." : "Keine anstehenden Events."}</b>${canManage() && f.scope !== "past" ? "Lege das nächste Turnier oder eine Social Night an." : ""}</div>`}</div>`;
 }
 function eventSheet(id) {
@@ -2016,7 +2183,7 @@ function eventSheet(id) {
     return L.length ? `<h3 class="sec">${TSTAT[s]} (${L.length})</h3>${L.map(row).join("")}` : ""; }).join("");
   const coms = (st.events.comBy[id] || []).map(c => `<div class="li">${av(c.author_id)}<span class="n">${esc(c.body)}<small>${esc(st.data.player[c.author_id]?.name || "")}, ${fStamp(c.created_at)}</small></span></div>`).join("");
   st.openTid = null; st.openSid = null;
-  openSheet(`<h2 style="font-size:34px">${esc(e.title)}</h2>
+  openSheet(`<h2>${esc(e.title)}</h2>
     <p class="sub">${ETYPE[e.event_type]} – ${ESTAT[e.status]}</p>
     <div class="list" style="margin-top:14px">
       <div class="li"><span class="n">Wann<small>${evWhen(e)}</small></span></div>
@@ -2025,6 +2192,7 @@ function eventSheet(id) {
       ${e.link_url ? `<div class="li"><span class="n">Dokumente<small><a href="${esc(e.link_url)}" target="_blank" rel="noopener">${esc(e.link_url)}</a></small></span></div>` : ""}
     </div>
     ${e.description ? `<p style="margin:14px 0 0;white-space:pre-wrap">${esc(e.description)}</p>` : ""}
+    ${photoBlock("event_id", id, mgr, mgr ? "Das erste Foto steht groß auf der Karte." : "")}
     <div class="tsum" style="margin-top:16px"><div><b class="${i.T.length && i.done === i.T.length ? "ok" : ""}">${i.done}/${i.T.length}</b><span>erledigt</span></div>
       <div><b class="${i.free ? "bad" : "ok"}">${i.free}</b><span>ohne Zuständigen</span></div><div><b class="${i.late ? "bad" : "ok"}">${i.late}</b><span>überfällig</span></div></div>
     ${mgr ? `<div class="actions" style="margin-top:0"><button class="cta primary" data-etask="${id}">Aufgabe hinzufügen</button>${!i.T.length ? `<button class="cta ghost" data-estd="${id}">Standard-Aufgaben anlegen</button>` : ""}</div>` : ""}
@@ -2102,7 +2270,7 @@ function eventClick(D, b) {
     openSheet(`<h2>Event löschen?</h2><p class="sub">„${esc(e?.title || "")}“ wird mit allen Aufgaben und Kommentaren gelöscht.</p>
       <div class="actions"><button class="cta danger" data-edelok="${D.edel}">Ja, löschen</button><button class="cta ghost" data-eopen="${D.edel}">Zurück</button></div>`);
     st.openEid = null; return true; }
-  if (D.edelok) { run(async () => { await st.api.deleteEvent(D.edelok); closeSheet(); toast("Event gelöscht"); }); return true; }
+  if (D.edelok) { run(async () => { const P = photosOf("event_id", D.edelok); await st.api.deleteEvent(D.edelok); await st.api.dropFiles?.(P); closeSheet(); toast("Event gelöscht"); }); return true; }
   return false;
 }
 
@@ -2281,22 +2449,22 @@ function viewShifts() {
         ${list.length < expected ? (week ? `<button class="cta small dark" data-shweek="${r.from}">Woche anlegen (Früh + Spät)</button>` : `<button class="cta small dark" data-shmonth="${r.ym}">Monat anlegen (Früh + Spät)</button>`) : ""}
         ${list.length ? (week ? `<button class="cta small dark" data-shpubw="${r.from}">Woche veröffentlichen</button>` : `<button class="cta small ${pub?.published_at ? "ghost" : "dark"}" data-shpub="${r.ym}">${pub?.published_at ? "Erneut veröffentlichen" : "Monat veröffentlichen"}</button>`) : ""}
         <button class="cta small ghost" data-shnew="${days[0] || r.from}">+ Zusatzschicht</button></div>
-      ${Object.keys(per).length ? `<div class="sh-sum"><div class="sh-sumrow sh-head"><span class="n">${week ? "Diese Woche" : "Dieser Monat"}</span><span>Schichten</span><span>Stunden</span><span>✔</span></div>
+    </div>`;
+  const perBox = plan && Object.keys(per).length ? fold("sh-per", "Schichten und Stunden pro Person", `<div class="sh-sum" style="margin:0;border:0"><div class="sh-sumrow sh-head"><span class="n">${week ? "Diese Woche" : "Dieser Monat"}</span><span>Schichten</span><span>Stunden</span><span>✔</span></div>
         ${Object.entries(per).sort((a, b) => (st.data.player[a[0]]?.name || "").localeCompare(st.data.player[b[0]]?.name || "", "de")).map(([pid, p]) => { const t = tgt(pid);
           return `<button class="sh-sumrow" data-shtarget="${pid}">${av(pid, 24)}<span class="n">${esc(st.data.player[pid]?.name || "")}</span>${sollIst(p.n, t.n)}${sollIst(p.h, t.h, fH)}<span class="${p.ok === p.n && p.n ? "ok" : ""}">${p.ok}/${p.n}</span></button>`; }).join("")}
-        <p class="lead" style="font-size:12.5px;margin:6px 0 0">Ist / Soll · Person antippen, um das Soll pro Woche festzulegen.</p></div>` : ""}
-    </div>`;
-  return `<div class="wrap"><h1 class="display sm">Dienstplan.</h1>
-    ${plan ? `<div class="chips" style="margin:4px 0 8px"><button class="chip" aria-pressed="${week}" data-shmode="week">Woche</button><button class="chip" aria-pressed="${!week}" data-shmode="month">Monat</button></div>` : ""}
-    <div class="cal-head"><button class="cta small ghost" ${prev} aria-label="Zurück">‹</button><b>${title}</b><button class="cta small ghost" ${next} aria-label="Weiter">›</button></div>
+        <p class="lead" style="font-size:12.5px;margin:6px 0 0">Ist / Soll · Person antippen, um das Soll pro Woche festzulegen.</p></div>`) : "";
+  return `<div class="wrap"><div class="ph"><h1 class="display sm">Dienstplan.</h1>${plan ? `<div class="seg txt" role="group" aria-label="Zeitraum"><button aria-pressed="${week}" data-shmode="week"><span>Woche</span></button><button aria-pressed="${!week}" data-shmode="month"><span>Monat</span></button></div>` : ""}</div>
+    ${shiftHero(true)}
+    <div class="cal-head" style="margin-top:16px"><button class="cta small ghost" ${prev} aria-label="Zurück">‹</button><b>${title}</b><button class="cta small ghost" ${next} aria-label="Weiter">›</button></div>
     ${st.shifts.err ? `<div class="note">${esc(st.shifts.err)}</div>` : ""}
     ${mine.length || !plan || myT.h != null ? `<div class="tsum"><div><b>${sollIst(mine.length, myT.n)}</b><span>deine Schichten</span></div><div><b>${sollIst(myH, myT.h, fH)}</b><span>deine Stunden</span></div><div><b class="${toAgree ? "bad" : "ok"}">${toAgree}</b><span>noch zusagen</span></div></div>` : ""}
-    ${planBox}
-    ${mine.some(s => new Date(s.ends_at) > Date.now()) ? `<button class="cta small ghost" style="margin-top:10px" data-shicsall="1">📅 Meine Schichten in den Kalender</button>` : ""}
+    ${planBox}${perBox}
     ${calMode ? availCal(list, st.shifts.avail, r.ym) : `
-    <div class="chips" style="margin:14px 0 4px;flex-wrap:wrap"><button class="chip" aria-pressed="${!mineOnly}" data-shmine="0">Alle Schichten</button><button class="chip" aria-pressed="${mineOnly}" data-shmine="1">Nur meine</button></div>
+    <div class="chips" style="margin:14px 0 4px"><button class="chip" aria-pressed="${!mineOnly}" data-shmine="0">Alle Schichten</button><button class="chip" aria-pressed="${mineOnly}" data-shmine="1">Nur meine</button></div>
     <p class="lead" style="font-size:13px;margin:4px 0 0">✔ zugesagt · ✔✔ von der Planung bestätigt · Pausen zählen zur Arbeitszeit</p>
-    ${dayBlocks || `<div class="empty"><b>${mineOnly ? (week ? "Du hast in dieser Woche keine Schichten." : "Du hast in diesem Monat keine Schichten.") : (week ? "Noch kein Dienstplan für diese Woche." : "Noch kein Dienstplan für diesen Monat.")}</b></div>`}`}</div>`;
+    ${dayBlocks || `<div class="empty"><b>${mineOnly ? (week ? "Du hast in dieser Woche keine Schichten." : "Du hast in diesem Monat keine Schichten.") : (week ? "Noch kein Dienstplan für diese Woche." : "Noch kein Dienstplan für diesen Monat.")}</b></div>`}`}
+    ${mine.some(s => new Date(s.ends_at) > Date.now()) ? `<button class="more" data-shicsall="1">Meine Schichten in den Kalender übernehmen</button>` : ""}</div>`;
 }
 // ---- Verfügbarkeit: Mitarbeiter markieren im Monatskalender offene Schichten, die sie übernehmen könnten
 const canMarkAvail = () => !!(st.me?.is_staff || isPlanner()) && !!st.api.loadMyAvail;
@@ -2357,7 +2525,7 @@ function availCal(list, mine, ym) {
 function closeCandMenu() { $("#cand-menu")?.remove(); }
 const shiftStaff = () => st.data.players.filter(p => p.active && !p.is_guest && (p.is_staff || p.is_manager || p.is_admin || p.is_shift_planner));
 function candMenu(id, more) {
-  const btn = $(`[data-shcand="${id}"]`), s = st.shifts.list.find(x => x.id === id); closeCandMenu(); if (!btn || !s) return;
+  const btn = $(`[data-shcand="${id}"]`), s = shiftById(id); closeCandMenu(); if (!btn || !s) return;
   const P = st.data.player, byName = (a, b) => (P[a]?.name || "").localeCompare(P[b]?.name || "", "de");
   const load = pid => { const L = st.shifts.list.filter(x => x.player_id === pid); return `${L.length} · ${fH(L.reduce((a, x) => a + shiftHours(x), 0))}`; };
   // wer zur gleichen Zeit schon eine Schicht hat, kann nicht (die Datenbank würde es ablehnen)
@@ -2410,7 +2578,7 @@ function targetSheet(pid) {
 }
 
 function shiftSheet(id, day) {
-  const s = id === "new" ? null : st.shifts.list.find(x => x.id === id); if (id !== "new" && !s) return;
+  const s = id === "new" ? null : shiftById(id); if (id !== "new" && !s) return;
   const plan = isPlanner(), mine = s && s.player_id === st.me.id, future = !s || new Date(s.ends_at) > Date.now();
   st.openTid = null; st.openSid = null; st.openEid = null;
   const staff = st.data.players.filter(p => p.active && !p.is_guest && (p.is_staff || p.is_manager || p.is_admin || p.is_shift_planner)).sort((a, b) => a.name.localeCompare(b.name, "de"));
@@ -2424,7 +2592,7 @@ function shiftSheet(id, day) {
       <button class="cta ghost" data-shsick="${s.id}">Ich bin krank</button></div>
       <p class="lead" style="font-size:13px;margin:6px 0 0">Kalender-Termin mit Adresse (Wittestraße 46) und Erinnerungen 24 Stunden und 1 Stunde vorher.</p>` : "";
   const t = d => d ? fTime(d) : "";
-  const cand = s && !s.player_id && future && plan ? (st.shifts.cands?.[s.id] || []) : null;
+  const cand = s && !s.player_id && future && plan ? (st.shifts?.cands?.[s.id] || []) : null;
   const form = !plan ? "" : `<h3 class="sec">${s ? "Ändern" : "Anlegen"}</h3>
     ${s ? "" : `<label class="field"><span>Tag</span><input id="sh-day" type="date" value="${esc(day || isoToday())}"></label>`}
     <div class="split"><label class="field"><span>Beginn</span><input id="sh-start" type="time" value="${s ? t(s.starts_at) : "19:00"}"></label>
@@ -2463,7 +2631,7 @@ function shiftClick(D, b) {
   if (D.shcand) { $("#cand-menu")?.dataset.for === D.shcand ? closeCandMenu() : candMenu(D.shcand); return true; }
   if (D.shmore) { candMenu(D.shmore, true); return true; }
   if (D.shunassign) {
-    const s = st.shifts.list.find(x => x.id === D.shunassign), name = first(st.data.player[s?.player_id]?.name || "");
+    const s = shiftById(D.shunassign), name = first(st.data.player[s?.player_id]?.name || "");
     closeCandMenu(); run(async () => { await st.api.saveShift(D.shunassign, { player_id: null }); await loadShifts(); toast(`${name} ausgetragen – Schicht ist wieder offen`); });
     return true;
   }
@@ -2473,7 +2641,7 @@ function shiftClick(D, b) {
     closeCandMenu(); run(async () => { await st.api.saveShift(D.shassign, { player_id: D.pid }); await loadShifts(); closeSheet(); toast(`${name} eingeteilt ✓`); });
     return true;
   }
-  if (D.shics) { const s = st.shifts.list.find(x => x.id === D.shics); if (s) downloadIcs([s], `PadelBros-Schicht-${s.day}.ics`); return true; }
+  if (D.shics) { const s = shiftById(D.shics); if (s) downloadIcs([s], `PadelBros-Schicht-${s.day}.ics`); return true; }
   if (D.shicsall) { const L = st.shifts.list.filter(x => x.player_id === st.me.id && new Date(x.ends_at) > Date.now()); downloadIcs(L, "PadelBros-Schichten.ics"); return true; }
   if (D.shnew) { shiftSheet("new", D.shnew); return true; }
   if (D.shappr) { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); return true; }
@@ -2486,7 +2654,7 @@ function shiftClick(D, b) {
   }
   if (D.shdel) { run(async () => { await st.api.deleteShift(D.shdel); await loadShifts(); closeSheet(); toast("Zusatzschicht gelöscht"); }); return true; }
   if (D.shsave) {
-    const s = D.shsave === "new" ? null : st.shifts.list.find(x => x.id === D.shsave), v = q => ($(q)?.value || "").trim();
+    const s = D.shsave === "new" ? null : shiftById(D.shsave), v = q => ($(q)?.value || "").trim();
     const day = s ? s.day : v("#sh-day"), st0 = v("#sh-start"), en = v("#sh-end");
     if (!day || !/^\d\d:\d\d$/.test(st0) || !/^\d\d:\d\d$/.test(en)) { formErr("#sh-err", "Bitte Tag, Beginn und Ende angeben."); return true; }
     const [y, m, d] = day.split("-").map(Number), [sh, sm] = st0.split(":").map(Number), [eh, em] = en.split(":").map(Number);
@@ -2552,6 +2720,139 @@ function avatarClick(D) {
 }
 
 /* =====================================================================
+   Fotos an Aufgaben, Meldungen, Events, Turnieren und vom Club
+   ===================================================================== */
+async function loadPhotos() {
+  if (!st.me?.is_staff || !st.api.loadPhotos) { st.photos = null; return; }
+  try { st.photos = await st.api.loadPhotos(); } catch (e) { console.warn("Fotos", e); st.photos = null; }   // noch nicht eingerichtet: Fotos bleiben ausgeblendet
+}
+const photosOf = (col, id) => (st.photos || []).filter(p => col === "club" ? p.club : p[col] === id);
+// Bilder bekommen ihre Adresse erst nach dem Zeichnen: eine Anfrage für alle, eine Stunde gültig
+const phUrl = new Map();
+async function showPhotos() {
+  const L = [...document.querySelectorAll(".pb img[data-ph]:not([src])")].filter(x => !x.closest("details:not([open])")); if (!L.length) return;
+  const need = [...new Set(L.map(x => x.dataset.ph))].filter(p => !(phUrl.get(p)?.until > Date.now()));
+  if (need.length) try { const u = await st.api.photoUrls(need); for (const p of need) if (u[p]) phUrl.set(p, { url: u[p], until: Date.now() + 50 * 6e4 }); } catch (e) { console.warn("Fotos", e); return; }
+  for (const x of L) { const u = phUrl.get(x.dataset.ph); if (u && x.isConnected) x.src = u.url; }
+}
+// Verkleinern auf höchstens 1600 Pixel, das spart Datenvolumen und Speicher
+function shrinkImage(file, max = 1600) {
+  return new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : no(new Error("Bild konnte nicht verarbeitet werden.")), "image/jpeg", 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error("Dieses Bild kann nicht geöffnet werden.")); };
+    img.src = url;
+  });
+}
+function pickImages(cb, many = true) {
+  let inp = $("#pb-phfile");
+  if (!inp) { inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.id = "pb-phfile"; inp.hidden = true; ROOT().appendChild(inp); }
+  inp.multiple = many; inp.value = "";
+  inp.onchange = () => { const F = [...(inp.files || [])].slice(0, 10); if (F.length) cb(F); };
+  inp.click();
+}
+// Foto-Reihe mit Knopf zum Hinzufügen; ohne Fotos nur der Knopf
+function photoBlock(col, id, can, hint) {
+  if (!st.photos) return "";
+  const L = photosOf(col, id); if (!L.length && !can) return "";
+  return `<div class="photos"><h3 class="sec">Fotos</h3>${hint ? `<p class="lead" style="margin:0 0 6px;font-size:14px">${hint}</p>` : ""}
+    <div class="phg">${L.map(p => `<button data-phopen="${p.id}" aria-label="Foto ansehen"><img data-ph="${esc(p.path)}" alt=""></button>`).join("")}${can && L.length < 10 ? `<button class="add" data-phadd="${col}|${id}">${ico("cam")}<span>Foto</span></button>` : ""}</div></div>`;
+}
+const PH_BACK = { task_id: id => taskSheet(id), suggestion_id: id => sugSheet(id), event_id: id => eventSheet(id), tour_event_id: id => tour.photos(id), club: () => closeSheet() };
+async function photosChanged(col, id, msg) { await loadPhotos(); render(true); PH_BACK[col](id); if (msg) toast(msg); }
+function photoClick(D) {
+  if (D.phadd) {
+    const [col, id] = D.phadd.split("|"), club = col === "club";
+    pickImages(async F => {
+      toast(F.length > 1 ? "Fotos werden hochgeladen …" : "Foto wird hochgeladen …");
+      let n = 0;
+      try { const old = club ? photosOf("club") : [];
+        for (const f of F) { await st.api.addPhoto(club ? { club: true } : { [col]: id }, await shrinkImage(f)); n++; }
+        if (club) await st.api.removePhotos(old);
+        await photosChanged(col, id, n > 1 ? "Fotos gespeichert ✓" : "Foto gespeichert ✓");
+      } catch (e) { console.error(e); await photosChanged(col, id); toast(friendly(e)); }
+    }, !club);
+    return true;
+  }
+  if (D.phopen) {
+    const p = (st.photos || []).find(x => x.id === D.phopen); if (!p) return true;
+    const from = D.phfrom || ["task_id", "suggestion_id", "event_id", "tour_event_id"].find(c => p[c] && (c !== "task_id" || st.openTid)) || "club", club = from === "club";
+    st.openTid = st.openSid = st.openEid = null;
+    openSheet(`<h2>Foto</h2><p class="sub">${p.created_by ? `${esc(st.data.player[p.created_by]?.name || "")}, ` : ""}${fStamp(p.created_at)}</p><img class="bigph" data-ph="${esc(p.path)}" alt="Foto in groß">
+      <div class="actions">${club && st.me.is_admin ? `<button class="cta primary" data-phadd="club|1">Anderes Foto wählen</button>` : ""}<button class="cta ghost" ${club ? "data-close" : `data-phback="${from}|${p[from]}"`}>${club ? "Schließen" : "Zurück"}</button>
+      ${p.created_by === st.me.id || canManage() ? `<button class="cta danger" data-phdel="${p.id}" data-from="${from}">Foto löschen</button>` : ""}</div>`);
+    return true;
+  }
+  if (D.phback) { const [col, id] = D.phback.split("|"); PH_BACK[col](id); return true; }
+  if (D.phdel) {
+    const p = (st.photos || []).find(x => x.id === D.phdel); if (!p) return true;
+    (async () => { try { await st.api.removePhotos([p]); await photosChanged(D.from, p[D.from], "Foto gelöscht"); } catch (e) { console.error(e); toast(friendly(e)); } })();
+    return true;
+  }
+  if (D.phnew) {
+    pickImages(async F => {
+      const L = st.newPh; st.phBusy = true; drawNewPh();
+      for (const f of F) { if (L.length >= 10) break; try { const blob = await shrinkImage(f); L.push({ blob, url: URL.createObjectURL(blob) }); } catch (e) { toast(friendly(e)); } }
+      st.phBusy = false; drawNewPh();
+    });
+    return true;
+  }
+  if (D.phdrop) { const [x] = st.newPh.splice(+D.phdrop, 1); if (x) URL.revokeObjectURL(x.url); drawNewPh(); return true; }
+  return false;
+}
+// Fotos, die schon vor dem Absenden ausgewählt werden (neue Meldung)
+function drawNewPh() {
+  const el = $("#newph"); if (!el) return;
+  el.innerHTML = st.newPh.map((x, k) => `<button type="button" data-phdrop="${k}" aria-label="Foto entfernen"><img src="${x.url}" alt="" style="width:100%;height:100%;object-fit:cover"><span class="x" aria-hidden="true">✕</span></button>`).join("") + (st.phBusy ? '<button type="button" class="add" disabled><span>Lädt …</span></button>' : `<button type="button" class="add" data-phnew="1">${ico("cam")}<span>Foto</span></button>`);
+}
+
+/* =====================================================================
+   Club: das Wichtigste auf einen Blick, dazu der Admin-Bereich als Reiter
+   ===================================================================== */
+function viewClub() {
+  if (!st.tasks) return '<div class="wrap"><div class="loading">Lädt …</div></div>';
+  const now = new Date(), today = isoToday(), in7 = new Date(Date.now() + 7 * 864e5), ph = photosOf("club").at(-1);
+  const openS = (st.soon || []).filter(s => !s.player_id && new Date(s.ends_at) > now).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const late = st.tasks.list.filter(t => !t.recurring_id && !t.shift_id && t.status !== "erledigt" && tInfo(t).late).length;
+  const tr = st.data.sessions.filter(s => !s.cancelled && new Date(s.ends_at) > now && new Date(s.starts_at) < in7).map(info), free = tr.filter(i => i.open > 0), wait = free.reduce((n, i) => n + i.waiting.length, 0);
+  const neu = sugNeu(), duty = (st.soon || []).filter(s => s.day === today).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const tile = (n, label, sub, at, bad) => `<button class="tile${n && bad ? " bad" : ""}" ${at}><b>${n}</b><span>${label}</span><small class="meta">${sub}</small></button>`;
+  const next = [...(st.events?.list || []).filter(e => e.status !== "abgesagt" && new Date(e.ends_at || e.starts_at) > now).map(e => ({ at: e.starts_at, title: e.title, sub: "Event", go: `data-eopen="${e.id}"` })),
+    ...(tour ? tour.upcoming().map(e => ({ at: e.at, title: e.title, sub: e.live ? "Turnier, läuft gerade" : `Turnier, ${e.signed} dabei`, go: `data-clubtour="${e.id}"` })) : [])].sort((a, b) => a.at.localeCompare(b.at)).slice(0, 5);
+  const trToday = tr.filter(i => isoDay(i.s.starts_at) === today);
+  return `<div class="wrap">
+    ${st.photos ? ph ? `<button class="clubph" data-phopen="${ph.id}" aria-label="Foto vom Club ansehen"><img data-ph="${esc(ph.path)}" alt="Foto vom Club"></button>` : `<button class="clubph none" data-phadd="club|1">${ico("cam")}<span>Foto vom Club hinzufügen</span></button>` : ""}
+    <div class="tiles">
+      ${tile(openS.length, "offene Schichten", openS.length ? `zuerst ${fShort(openS[0].starts_at)}` : "nächste 14 Tage", 'data-nav="shifts"', openS.some(s => new Date(s.starts_at) - now < 3 * 864e5))}
+      ${tile(late, "überfällige Aufgaben", late ? "ansehen" : "alles im Plan", 'data-tfscope="all"', true)}
+      ${tile(free.reduce((n, i) => n + i.open, 0), "freie Trainingsplätze", wait ? `${wait} ${wait === 1 ? "Bewerbung wartet" : "Bewerbungen warten"}` : "nächste 7 Tage", wait ? 'data-atab="offen"' : 'data-nav="trcal" data-free="1"', !!wait)}
+      ${tile(neu, "neue Meldungen", neu ? "ansehen" : "nichts Neues", 'data-tfscope="sug"')}
+    </div>
+    ${st.soon ? `<h3 class="day">Heute im Dienst</h3>${duty.length ? `<div class="list">${duty.map(s => `<button class="li pickli" data-shift="${s.id}">${s.player_id ? av(s.player_id) : ""}<span class="n">${s.player_id ? esc(st.data.player[s.player_id]?.name || "") : '<b class="due-late">Noch niemand eingeteilt</b>'}<small>${SKIND[s.kind]}, ${fTime(s.starts_at)}–${fTime(s.ends_at)} Uhr</small></span></button>`).join("")}</div>` : '<p class="lead">Für heute sind keine Schichten angelegt.</p>'}` : ""}
+    <h3 class="day">Nächste Termine</h3>
+    ${next.map(x => `<button class="nextc go" ${x.go}><span><b data-notr>${esc(x.title)}</b><small><span>${fShort(x.at)}, ${fTime(x.at)} Uhr</span> · <span>${x.sub}</span></small></span></button>`).join("")}
+    <button class="nextc go" data-nav="trcal"><span><b>${trToday.length ? `Heute noch ${trToday.length} ${trToday.length === 1 ? "Training" : "Trainings"}` : "Heute kein Training mehr"}</b><small>Zum Trainingskalender</small></span></button>
+    <h3 class="day">Platzbelegung</h3>
+    <div class="note" style="margin-top:0"><b>Playtomic ist noch nicht verbunden.</b><br>Hier stehen später Auslastung, Buchungen und freie Plätze.
+      <div style="margin-top:10px"><button class="cta small ghost" data-clubpt="1">Was dafür fehlt</button></div></div>
+  </div>`;
+}
+function playtomicSheet() {
+  openSheet(`<h2>Playtomic verbinden</h2><p class="sub">Damit die App eure Buchungen lesen darf, braucht sie einen Zugang von Playtomic.</p>
+    <div class="list" style="margin-top:14px">
+      <div class="li"><span class="pos">1</span><span class="n">Im Playtomic Manager in den Einstellungen nach „API“ oder „Integrationen“ suchen</span></div>
+      <div class="li"><span class="pos">2</span><span class="n">Nichts gefunden? Bei eurem Ansprechpartner von Playtomic nach einem API-Zugang zum Lesen der Buchungen fragen</span></div>
+      <div class="li"><span class="pos">3</span><span class="n">Die Zugangsdaten sicher aufheben. Sie kommen später nur in Supabase, nie in einen Chat und nie zu GitHub</span></div></div>
+    <div class="actions"><button class="cta ghost" data-close>Schließen</button></div>`);
+}
+
+/* =====================================================================
    Gäste im Training und Verbesserungsvorschläge
    ===================================================================== */
 function guestSheet(sid) {
@@ -2577,42 +2878,40 @@ async function loadSuggestions() {
   try { st.suggestions = await st.api.loadSuggestions(); } catch (e) { st.suggestions = null; }
 }
 function sugCard(x) {
-  const who = st.data.player[x.author_id]?.name || "";
-  return `<button class="card tcard" data-sug="${x.id}" style="text-align:left"><span class="edge"></span>
-    <span class="tc-title">${esc(x.title)}</span>
-    <span class="tc-meta">${esc(x.area)} · ${SUG_STAT[x.status]}${canManage() && who ? " · " + esc(who) : ""} · ${fShort(x.created_at)}</span></button>`;
-}
-function sugTodayBlock() {
-  if (!st.suggestions) return "";
-  const mine = st.suggestions.filter(x => x.author_id === st.me.id).slice(0, 5);
-  return `<button class="cta ghost" data-sugnew="1" style="margin:4px 0 6px">💡 Problem oder Idee melden</button>
-    ${mine.length ? `<h3 class="day">Meine Vorschläge</h3>${mine.map(sugCard).join("")}` : ""}`;
+  const who = st.data.player[x.author_id]?.name || "", ph = photosOf("suggestion_id", x.id)[0];
+  return `<button class="card tcard" data-sug="${x.id}"><span class="edge"></span><span class="body tc">
+    ${ph ? `<span style="flex:none;width:52px;height:52px;border-radius:10px;overflow:hidden"><img data-ph="${esc(ph.path)}" alt=""></span>` : ""}
+    <span class="n"><span class="tt">${esc(x.title)}</span><span class="meta"><span>${esc(x.area)}</span><span>${SUG_STAT[x.status]}</span>${canManage() && who ? `<span>${esc(who)}</span>` : ""}<span>${fShort(x.created_at)}</span></span></span></span></button>`;
 }
 function viewSuggestions() {
   const L = st.suggestions || [];
-  if (!L.length) return `<button class="cta ghost" data-sugnew="1" style="margin-bottom:14px">💡 Problem oder Idee melden</button><div class="empty"><b>Noch keine Vorschläge.</b>Mitarbeiter können über „Heute“ Probleme und Ideen melden.</div>`;
+  if (!L.length) return `<button class="cta small primary" data-sugnew="1">Problem oder Idee melden</button><div class="empty"><b>Noch keine Meldungen.</b>Mitarbeiter können über „Heute“ Probleme und Ideen melden.</div>`;
   const groups = ["neu", "in_pruefung", "zurueckgestellt", "als_aufgabe", "abgelehnt"].map(k => [k, L.filter(x => x.status === k)]).filter(([, a]) => a.length);
-  return `<button class="cta ghost" data-sugnew="1" style="margin-bottom:6px">💡 Problem oder Idee melden</button>` +
-    groups.map(([k, a]) => `<h3 class="day">${SUG_STAT[k]} <small style="font-size:16px;color:var(--muted)">${a.length}</small></h3>${a.map(sugCard).join("")}`).join("");
+  return `<button class="cta small primary" data-sugnew="1">Problem oder Idee melden</button>` +
+    groups.map(([k, a]) => ["als_aufgabe", "abgelehnt"].includes(k) ? `<div style="height:8px"></div>${foldList("s-" + k, SUG_STAT[k], a, sugCard)}` : section("s-" + k, SUG_STAT[k], a, { card: sugCard })).join("");
 }
 function sugNewSheet() {
   st.openTid = null; st.openSid = null; st.openEid = null;
+  (st.newPh || []).forEach(x => URL.revokeObjectURL(x.url)); st.newPh = []; st.phBusy = false;
   openSheet(`<h2>Problem oder Idee melden</h2>
     <p class="sub">Ein Manager prüft deine Meldung – du siehst jederzeit, was daraus wird.</p>
     <label class="field"><span>Worum geht es?</span><input id="sg-title" maxlength="200" placeholder="z. B. Toiletten riechen unangenehm"></label>
     <label class="field"><span>Details (optional)</span><textarea id="sg-body" maxlength="4000"></textarea></label>
     <label class="field"><span>Bereich</span><select id="sg-area">${SUG_AREAS.map(a => `<option>${a}</option>`).join("")}</select></label>
+    ${st.photos ? '<div class="field"><span>Fotos (optional)</span><div class="phg" id="newph"></div></div>' : ""}
     <p class="err hidden" id="sg-err"></p>
     <div class="actions"><button class="cta primary" data-sugsave="1">Absenden</button><button class="cta ghost" data-close>Abbrechen</button></div>`);
+  drawNewPh();
 }
 function sugSheet(id) {
   const x = (st.suggestions || []).find(y => y.id === id); if (!x) return;
   const mgr = canManage(), who = st.data.player[x.author_id]?.name || "";
   st.openTid = null; st.openSid = null; st.openEid = null;
   const open = !["als_aufgabe", "abgelehnt"].includes(x.status);
-  openSheet(`<h2 style="font-size:30px">${esc(x.title)}</h2>
+  openSheet(`<h2>${esc(x.title)}</h2>
     <p class="sub">${esc(x.area)} · ${SUG_STAT[x.status]}${who ? " · von " + esc(who) : ""} · ${fShort(x.created_at)}</p>
     ${x.body ? `<p style="white-space:pre-wrap;margin:12px 0">${esc(x.body)}</p>` : ""}
+    ${photoBlock("suggestion_id", id, open)}
     ${x.decision_note ? `<div class="note"><b>Rückmeldung:</b> ${esc(x.decision_note)}</div>` : ""}
     ${x.task_id && st.tasks?.list.some(t => t.id === x.task_id) ? `<button class="cta small ghost" data-topen="${x.task_id}">Zur Aufgabe</button>` : ""}
     ${mgr && open ? `<h3 class="sec">Entscheidung</h3>
@@ -2634,7 +2933,17 @@ function sugClick(D) {
   if (D.sugsave) {
     const v = q => ($(q)?.value || "").trim(), title = v("#sg-title");
     if (title.length < 3) { formErr("#sg-err", "Bitte kurz beschreiben, worum es geht."); return true; }
-    run(async () => { await st.api.addSuggestion({ author_id: st.me.id, title, body: v("#sg-body") || null, area: v("#sg-area") }); closeSheet(); toast("Danke! Deine Meldung ist angekommen ✓"); });
+    if (st.phBusy) { toast("Einen Moment, das Foto wird noch vorbereitet …"); return true; }
+    if (st.sending) return true;   // doppeltes Antippen legt keine zweite Meldung an
+    const P = st.newPh || [], row = { author_id: st.me.id, title, body: v("#sg-body") || null, area: v("#sg-area") }; st.sending = true; if (P.length) toast("Wird gesendet …");
+    run(async () => {
+      let lost = 0;
+      try {
+        const id = (await st.api.addSuggestion(row))?.[0]?.id;
+        for (const x of P) await st.api.addPhoto({ suggestion_id: id }, x.blob).catch(e => { console.error(e); lost++; });
+      } finally { st.sending = false; }
+      st.newPh = []; closeSheet(); toast(lost ? "Meldung gespeichert, aber ein Foto fehlt. Öffne sie und füge es noch einmal hinzu." : "Danke! Deine Meldung ist angekommen ✓");
+    });
     return true;
   }
   if (D.sugset) {
@@ -2711,6 +3020,8 @@ function sessionCount(s) {
 // Board-Karten tauchen in „Meine“/„Heute“ nur auf, wenn man zuständig ist oder sie angelegt hat
 function relevantToMe(t) {
   if (t.board_id) return tInfo(t).mine || t.created_by === st.me.id;
+  // Schicht-Checklisten gehören nur der Person, die die Schicht hat (angelegt hat sie, wer die Schicht zugeteilt hat)
+  if (t.shift_id) return tInfo(t).mine;
   return tInfo(t).mine || !t.owner_id || t.created_by === st.me.id;
 }
 function rhythmText(p) {
@@ -2834,18 +3145,16 @@ function boardCal(b, cards) {
 function viewBoards() {
   if (!st.tasks || !st.boards) return '<div class="wrap"><div class="loading">Lädt …</div></div>';
   const B = st.boards, mgr = canManage();
-  if (!B.length) return `<div class="wrap"><h1 class="display sm">Boards.</h1><div class="empty"><b>Noch keine Boards.</b></div>${mgr ? `<button class="cta primary" data-kbedit="new">Board anlegen</button>` : ""}</div>`;
+  if (!B.length) return `<div class="wrap"><div class="empty"><b>Noch keine Boards.</b></div>${mgr ? `<button class="cta primary" data-kbedit="new">Board anlegen</button>` : ""}</div>`;
   const bid = B.some(b => b.id === st.boardId) ? st.boardId : B[0].id; st.boardId = bid;
   const b = B.find(x => x.id === bid), n = b.columns.length, mine = !!st.boardMine, view = st.boardView || "board";
   const tags = boardTags(bid), tag = tags.includes(st.boardTag) ? st.boardTag : null;
   const cards = st.tasks.list.filter(t => t.board_id === bid && (!mine || tInfo(t).mine) && (!tag || (t.tags || []).includes(tag)));
-  const vchip = (k, l) => `<button class="chip" aria-pressed="${view === k}" data-kbview="${k}">${l}</button>`;
-  const head = `<div class="wrap"><h1 class="display sm">Boards.</h1>
-    <div class="chips" style="flex-wrap:wrap;margin:6px 0 10px">${B.map(x => `<button class="chip" aria-pressed="${x.id === bid}" data-kbboard="${x.id}">${esc(x.name)}</button>`).join("")}${mgr ? `<button class="chip" data-kbedit="new">+ Board</button>` : ""}</div>
-    <div class="chips" style="flex-wrap:wrap;margin-bottom:8px">${vchip("board", "▦ Board")}${vchip("list", "☰ Liste")}${vchip("cal", "📅 Kalender")}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="chip toggle" aria-pressed="${mine}" data-kbmine="1">Nur meine Karten</button>${mgr ? `<button class="cta small ghost" data-kbedit="${bid}">Board bearbeiten</button>` : ""}</div>
-    ${tags.length ? `<div class="chips" style="flex-wrap:wrap;margin-top:8px"><button class="chip" aria-pressed="${!tag}" data-kbtag="">Alle Schlagwörter</button>${tags.map(g => `<button class="chip" aria-pressed="${tag === g}" data-kbtag="${esc(g)}" data-notr>${esc(g)}</button>`).join("")}</div>` : ""}
-    ${b.description ? `<p class="lead" style="margin:10px 0 0">${esc(b.description)}</p>` : ""}`;
+  const on = [mine, !!tag].filter(Boolean).length, seg = (k, l, ic) => `<button aria-pressed="${view === k}" data-kbview="${k}" aria-label="${l}">${ico(ic)}<span>${l}</span></button>`;
+  const head = `<div class="wrap"><div class="tools kbt">
+      <label class="selw"><span class="vh">Board</span><select data-kbsel data-notr>${B.map(x => `<option value="${x.id}" ${x.id === bid ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
+      <div class="seg" role="group" aria-label="Ansicht">${seg("board", "Spalten", "board")}${seg("list", "Liste", "list")}${seg("cal", "Kalender", "termine")}</div>
+      <button class="cta small ghost" data-kbfilter="1">${ico("filter")}<span>${on ? `Filter (${on})` : "Filter"}</span></button></div>`;
   if (view === "list") return head + `<div style="margin-top:10px">${boardList(b, cards)}</div></div>`;
   if (view === "cal") return head + `<div style="margin-top:12px">${boardCal(b, cards)}</div></div>`;
   const cols = b.columns.map((name, k) => {
@@ -2940,9 +3249,17 @@ function boardSheet(id) {
     <p class="err hidden" id="kb-err"></p>
     <div class="actions"><button class="cta primary" data-kbsave="${id}">Speichern</button><button class="cta ghost" data-close>Abbrechen</button></div>`);
 }
+function boardFilterSheet() {
+  const b = st.boards.find(x => x.id === st.boardId), tags = boardTags(st.boardId), tag = tags.includes(st.boardTag) ? st.boardTag : null, mgr = canManage();
+  openSheet(`<h2 data-notr>${esc(b.name)}</h2>${b.description ? `<p class="sub" data-notr>${esc(b.description)}</p>` : ""}
+    <h3 class="sec">Anzeigen</h3><div class="chips"><button class="chip" aria-pressed="${!st.boardMine}" data-kbmine="0">Alle Karten</button><button class="chip" aria-pressed="${!!st.boardMine}" data-kbmine="1">Nur meine Karten</button></div>
+    ${tags.length ? `<h3 class="sec">Schlagwort</h3><div class="chips" style="flex-wrap:wrap"><button class="chip" aria-pressed="${!tag}" data-kbtag="">Alle Schlagwörter</button>${tags.map(g => `<button class="chip" aria-pressed="${tag === g}" data-kbtag="${esc(g)}" data-notr>${esc(g)}</button>`).join("")}</div>` : ""}
+    <div class="actions"><button class="cta primary" data-close>Fertig</button>${mgr ? `<button class="cta ghost" data-kbedit="${b.id}">Board bearbeiten</button><button class="cta ghost" data-kbedit="new">Neues Board</button>` : ""}</div>`);
+}
 function boardClick(D, b) {
+  if (D.kbfilter) { boardFilterSheet(); return true; }
   if (D.kbboard) { st.boardId = D.kbboard; render(true); return true; }
-  if (D.kbmine) { st.boardMine = !st.boardMine; render(true); return true; }
+  if (D.kbmine) { st.boardMine = D.kbmine === "1"; render(true); boardFilterSheet(); return true; }
   if (D.kbedit) { boardSheet(D.kbedit); return true; }
   if (D.kbarch) { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); return true; }
   if (D.kbnew) { taskForm(null, null, { board: st.boardId, col: +D.kbnew }); return true; }
@@ -3123,8 +3440,7 @@ function viewTeams() {
       <button class="cta small ${full ? "ghost" : "dark"}" style="margin-top:12px" data-coach-add="${t.id}">${full ? "Team ist voll" : "Spieler hinzufügen"}</button>`;
   }).join("");
   const tab = st.teamsTab || "dash";
-  return `<div class="wrap"><h1 class="display sm">Teams.</h1>
-    <div class="chips" style="margin:4px 0 4px"><button class="chip" aria-pressed="${tab === "dash"}" data-ttab="dash">Dashboard</button><button class="chip" aria-pressed="${tab === "kader"}" data-ttab="kader">Kader</button></div>
+  return `<div class="wrap"><div class="chips" style="margin:4px 0 4px"><button class="chip" aria-pressed="${tab === "dash"}" data-ttab="dash">Dashboard</button><button class="chip" aria-pressed="${tab === "kader"}" data-ttab="kader">Kader</button></div>
     ${tab === "dash" ? teamDashboard() : `<p class="intro">Alle Teams im Überblick. Du kannst neue Spieler hinzufügen. Teamwechsel und Rollen ändern die Admins.</p>${cards}`}</div>`;
 }
 function coachAddSheet(team) {
@@ -3316,19 +3632,13 @@ function replClick(D, b) {
    Trainings: ein Menüpunkt mit Unterseiten (Offene Plätze, Meine Termine,
    Für dich offen, Bewerbungen, Kalender, Teams) und Monatskalender
    ===================================================================== */
-const TRN_VIEWS = new Set(["start", "mine", "pool", "apps", "trcal", "teams"]);
-// Unterseiten, die diese Person sehen darf – gleiche Regeln wie vorher bei den einzelnen Menüpunkten
+// Unterseiten der Trainings, die diese Person sehen darf
 function trainingTabs(me, appsOpen, showPool) {
   const t = [];
-  if (showPool || canCoach()) t.push(["trcal", "Training"]);
-  if (showPool) t.push(["apps", "Bewerbungen" + (appsOpen ? ` (${appsOpen})` : "")]);
+  if (showPool || canCoach()) t.push(["trcal", "Trainings"]);
+  if (me.team_id || me.pools?.length || st.data.applications.some(a => a.player_id === me.id)) t.push(["apps", "Bewerbungen" + (appsOpen ? ` (${appsOpen})` : "")]);
   if ((me.is_coach || me.is_admin) && st.api.coachAddPlayer) t.push(["teams", "Teams"]);
   return t;
-}
-function trSubnav(tabs) {
-  if (tabs.length < 2) return "";
-  return `<div class="wrap trsub"><div class="chips" role="group" aria-label="Trainings">${tabs.map(([k, l]) =>
-    `<button class="chip" data-nav="${k}" aria-pressed="${st.view === k}">${l}</button>`).join("")}</div></div>`;
 }
 // Monatskalender (Unterseite "Training"). Admins und Trainer sehen alle Trainings, Spieler ihre eigenen
 // (Team, Replacement, Bewerbung) und offene Plätze, auf die sie sich bewerben können.
@@ -3382,8 +3692,7 @@ function viewTrainCal() {
       + (f !== "all" ? `<button class="chip" data-trdall="1" style="margin-top:10px">Ganzen Monat zeigen</button>` : "")
     : (monthList.length ? groupByDay(monthList) : `<div class="empty"><b>Nichts gefunden.</b>${why[f]}</div>`);
   const legend = TR_KINDS.filter(([k]) => used.has(k)).map(([k, l]) => `<span><span class="trx tr-${k}"></span>${l}</span>`).join("");
-  return `<div class="wrap"><h1 class="display sm">Trainings.</h1>
-    <p class="intro">${all ? "Alle Trainings im Überblick. Tippe auf einen Tag für die Details." : "Deine Trainings, Bewerbungen und offene Plätze auf einen Blick. Tippe auf einen Tag für die Details."}</p>
+  return `<div class="wrap">
     ${me.team_id ? `<button class="cta primary block" data-go="report" style="margin-bottom:14px">Ich kann bei einem Training nicht</button>` : ""}
     <div class="chips trfilters" role="group" aria-label="Filter">${TR_FILTERS.map(([k, l]) => `<button class="chip" aria-pressed="${f === k}" data-trf="${k}">${l}${k !== "all" ? ` (${count[k]})` : ""}</button>`).join("")}</div>
     <div class="cal-head"><button class="cta small ghost" data-trm="${ymShift(ym, -1)}" aria-label="Voriger Monat">‹</button>
@@ -3419,38 +3728,94 @@ function trAbsSheet(sid, pid) {
   st.openSid = sid;
 }
 
+/* Menü: höchstens fünf Punkte. Jeder Punkt ist eine Gruppe mit Unterseiten (Reitern) – neue Seiten
+   kommen als Reiter in eine Gruppe, nicht als weiterer Menüpunkt. */
+const ICO = {
+  heute: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+  aufgaben: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>',
+  shifts: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  termine: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
+  club: '<path d="M4 20V10.5L12 4l8 6.500V20z"/><path d="M9.500 20v-5.500h5V20"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  cam: '<path d="M4 8.500h3.500L9 6h6l1.500 2.500H20V19H4z"/><circle cx="12" cy="13.500" r="3.200"/>',
+  filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
+  board: '<rect x="4" y="5" width="4.500" height="14" rx="1.500"/><rect x="10" y="5" width="4.500" height="9" rx="1.500"/><rect x="16" y="5" width="4.500" height="12" rx="1.500"/>',
+  list: '<path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.01M4 12h.01M4 17.500h.01"/>',
+};
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const sugNeu = () => (st.suggestions || []).filter(x => x.status === "neu").length;
+function appsOpenN() {
+  const d = st.data;
+  return d.applications.filter(a => a.player_id === st.me.id).map(a => info(d.sessions.find(s => s.id === a.session_id))).filter(i => i.live && !i.myAsg).length;
+}
+// [Schlüssel, Name, Reiter]; ein Reiter ist [Ansicht, Name, Attribute für den Klick, aktiv?]
+function navGroups() {
+  const me = st.me, out = [], staff = me.is_staff, mgr = canManage(), f = st.tf || (st.tf = { scope: "mine" });
+  const tr = trainingTabs(me, appsOpenN(), !!(me.team_id || me.pools?.length || me.is_admin || me.is_coach));
+  const go = (v, l) => [v, l, `data-nav="${v}"`, st.view === v];
+  if (staff) {
+    const task = (k, l) => ["tasks", l, `data-tfscope="${k}"`, st.view === "tasks" && f.scope === k];
+    const more = { team: "Team", tpl: "Wiederkehrend", done: "Erledigt" }[f.scope], moreOn = st.view === "tasks" && !!more;
+    out.push(["heute", "Heute", []]);
+    out.push(["aufgaben", "Aufgaben", [task("mine", "Meine"), ...(mgr ? [task("all", "Alle")] : []), ...(st.boards ? [go("boards", "Boards")] : []),
+      ...(mgr ? [task("sug", "Meldungen" + (sugNeu() ? ` (${sugNeu()})` : "")), ["tasks", moreOn ? more : "Mehr", 'data-tmore="1"', moreOn]] : [task("done", "Erledigt")])]]);
+    if (st.api.loadShifts) out.push(["shifts", "Dienstplan", []]);
+    const T = [...(st.events ? [go("events", "Events")] : []), ...(tour ? [go("turniere", "Turniere")] : []), ...tr.map(([k, l]) => go(k, l))];
+    if (T.length) out.push(["termine", "Termine", T]);
+  } else if (tr.length) out.push(["termine", "Trainings", tr.map(([k, l]) => go(k, k === "trcal" ? "Kalender" : l))]);
+  if (me.is_admin) {
+    const a = (k, l) => ["admin", l, `data-atab="${k}"`, st.view === "admin" && st.adminTab === k];
+    out.push(["club", "Club", [...(staff && st.tasks ? [go("club", "Übersicht")] : []), a("offen", "Zuordnen"), a("termine", "Trainings"), a("spieler", "Spieler"), ...(st.api.loginStatus ? [a("anmeldung", "Logins")] : [])]]);
+  }
+  return out;
+}
+const groupOf = (G, v) => G.find(([k, , T]) => k === v || T.some(t => t[0] === v));
+// Klick auf einen Menüpunkt: zuletzt offene Unterseite. Ist die Gruppe schon offen: ihre erste Unterseite.
+function goNav(k) {
+  const G = navGroups(), g = G.find(x => x[0] === k);
+  if (!g || !g[2].length) { st.view = k; return; }
+  const inside = groupOf(G, st.view) === g, first1 = g[2][0][0], last = st.sub?.[k];
+  st.view = !inside && last && k !== "club" && g[2].some(t => t[0] === last) ? last : first1;
+  if (st.view === "tasks" && (inside || !st.tf?.scope)) st.tf = { scope: "mine" };
+  if (st.view === "admin") st.adminTab = "offen";
+}
+// Titel und Reiter über der Seite. Ein geöffnetes Turnier zeigt stattdessen seinen eigenen Titel.
+function groupHead(g) {
+  if (!g || !g[2].length || (st.view === "turniere" && tour?.inside())) return "";
+  const T = g[2];
+  return `<div class="gh"><h1 class="display sm">${g[1]}.</h1>${T.length > 1 ? `<nav class="gtabs" aria-label="${g[1]}">${T.map(([, l, at, on]) => `<button ${at} aria-current="${on ? "page" : "false"}">${l}</button>`).join("")}</nav>` : ""}</div>`;
+}
+
 function render(keepScroll) {
   trDataRefresh();
   if (st.view === "boards") setTimeout(initBoardDnD, 0);
-  const me = st.me, d = st.data, y = scrollY;
-  const appsOpen = d.applications.filter(a => a.player_id === me.id).map(a => info(d.sessions.find(s => s.id === a.session_id))).filter(i => i.live && !i.myAsg).length;
-  const showPool = !!(me.team_id || (me.pools && me.pools.length) || me.is_admin || me.is_coach);
-  const tLate = st.tasks ? st.tasks.list.filter(t => t.status !== "erledigt" && tInfo(t).late && (tInfo(t).mine || !t.owner_id)).length : 0;
+  const me = st.me, y = scrollY, tabsX = $(".gtabs")?.scrollLeft || 0;
+  // ältere Namen für die Trainings führen alle zum Kalender
+  if (["trainings", "start", "mine", "pool"].includes(st.view)) st.view = navGroups().find(g => g[0] === "termine")?.[2].find(t => t[0] === "trcal")?.[0] || "notes";
+  const G = navGroups(), g = groupOf(G, st.view);
+  if (g) (st.sub ||= {})[g[0]] = st.view;
+  const late = st.tasks ? st.tasks.list.filter(t => t.status !== "erledigt" && tInfo(t).late && (tInfo(t).mine || !t.owner_id)).length : 0;
   const unreadN = (st.notes || []).filter(n => !n.read_at).length;
-  const trTabs = trainingTabs(me, appsOpen, showPool);
-  // "Trainings" öffnet immer den Kalender; die früheren Unterseiten (start, mine, pool) führen ebenfalls dorthin
-  if (st.view === "trainings" || st.view === "start" || st.view === "mine" || st.view === "pool") st.view = trTabs[0]?.[0] || "notes";
-  const inTr = TRN_VIEWS.has(st.view);
-  const links = [...(me.is_staff ? [["heute", "Heute"], ["tasks", "Aufgaben" + (tLate ? ` (${tLate})` : "")], ...(st.boards ? [["boards", "Boards"]] : []), ...(st.api.loadShifts ? [["shifts", "Dienstplan"]] : []), ...(st.events ? [["events", "Events"]] : []), ...(tour ? [["turniere", "Turniere"]] : [])] : []),
-    ...(trTabs.length ? [["trainings", "Trainings"]] : []),
-    ["notes", "Mitteilungen" + (unreadN ? ` (${unreadN})` : "")], ...(me.is_admin ? [["admin", "Admin"]] : [])];
-  const views = { events: viewEvents, notes: viewNotes, heute: viewToday, tasks: viewTasks, start: viewStart, mine: viewMine, pool: viewPool, apps: viewApps, profile: viewProfile, admin: viewAdmin, teams: viewTeams, boards: viewBoards, shifts: viewShifts, trcal: viewTrainCal, turniere: () => tour.view() };
-  const cur = k => st.view === k || (k === "trainings" && inTr);
-  const nav = links.map(([k, l]) => `<button data-nav="${k}" aria-current="${cur(k) ? "page" : "false"}">${l}</button>`).join("");
+  const cnt = (n, l) => n ? `<i class="cnt" style="font-style:normal" aria-label="${n} ${l}">${n > 99 ? "99+" : n}</i>` : "";
+  const views = { events: viewEvents, notes: viewNotes, heute: viewToday, tasks: viewTasks, club: viewClub, apps: viewApps, profile: viewProfile, admin: viewAdmin, teams: viewTeams, boards: viewBoards, shifts: viewShifts, trcal: viewTrainCal, turniere: () => tour.view() };
+  const btn = (k, l, icon) => `<button data-nav="${k}" aria-current="${g?.[0] === k ? "page" : "false"}">${icon ? ico(k) : ""}<span>${l}</span>${k === "aufgaben" ? cnt(late, "überfällig") : ""}</button>`;
+  const bell = `<button class="bell" data-nav="notes" aria-current="${st.view === "notes" ? "page" : "false"}" aria-label="${unreadN ? `Mitteilungen, ${unreadN} neu` : "Mitteilungen"}">${ico("bell")}${unreadN ? `<i>${unreadN > 99 ? "99+" : unreadN}</i>` : ""}</button>`;
+  const prof = `<button class="me-btn" data-nav="profile" aria-label="Profil von ${esc(me.name)}">${meAvatar(me)}</button>`;
+  const bar = !EMBED && G.length > 1;
   APPEL().innerHTML = `
     ${st.api.demo ? '<div class="demo">Demo-Modus – Daten bleiben nur in diesem Browser</div>' : ""}
-    ${EMBED ? `<div class="bar"><div class="chips">${links.map(([k, l]) => `<button class="chip" data-nav="${k}" aria-pressed="${cur(k)}">${l}</button>`).join("")}</div>
-      <button class="me-btn" data-nav="profile" aria-label="Profil von ${esc(me.name)}">${meAvatar(me)}</button></div>` : `<header class="top${st.menuOpen ? " open" : ""}"><div class="top-in">
-      <button class="logo" data-nav="${links[0]?.[0] || "profile"}" aria-label="Zur Startseite"><img src="${LOGO}" alt="PadelBros"><span><b>PadelBros</b>App</span></button>
-      <nav class="links" aria-label="Hauptnavigation">${nav}</nav>
-      <button class="me-btn" data-nav="profile" aria-label="Profil von ${esc(me.name)}">${meAvatar(me)}</button>
-      <button class="burger" data-menu aria-expanded="${!!st.menuOpen}" aria-controls="menu" aria-label="Menü">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${st.menuOpen ? '<path d="M6 6l12 12M18 6 6 18"/>' : '<path d="M4 7h16M4 12h16M4 17h16"/>'}</svg></button>
-    </div>
-    <nav class="menu ${st.menuOpen ? "" : "hidden"}" id="menu" aria-label="Menü">${nav}<button data-nav="profile" aria-current="${st.view === "profile" ? "page" : "false"}">Profil</button></nav>
-    </header>`}
-    <main id="main">${pushBanner()}${inTr ? trSubnav(trTabs) : ""}${(views[st.view] || viewStart)()}</main>`;
+    ${EMBED ? `<div class="bar"><div class="chips">${G.map(([k, l]) => `<button class="chip" data-nav="${k}" aria-pressed="${g?.[0] === k}">${l}</button>`).join("")}</div><span class="top-r">${bell}${prof}</span></div>`
+    : `<header class="top${bar ? " has-bar" : ""}"><div class="top-in">
+      <button class="logo" data-nav="${G[0]?.[0] || "profile"}" aria-label="Zur Startseite"><img src="${LOGO}" alt="PadelBros"><span><b>PadelBros</b>App</span></button>
+      <nav class="links" aria-label="Hauptnavigation">${G.map(([k, l]) => btn(k, l)).join("")}</nav>
+      <span class="top-r">${bell}${prof}</span>
+    </div></header>`}
+    <main id="main">${pushBanner()}${groupHead(g)}${(views[st.view] || viewNotes)()}</main>
+    ${bar ? `<nav class="tabbar" aria-label="Hauptnavigation">${G.map(([k, l]) => btn(k, l, true)).join("")}</nav>` : ""}`;
   if (keepScroll) scrollTo(0, y);
+  const tabs = $(".gtabs"), on = tabs?.querySelector('[aria-current="page"]');
+  if (on) { tabs.scrollLeft = tabsX; const a = on.offsetLeft - tabs.offsetLeft, b = a + on.offsetWidth; if (a < tabs.scrollLeft || b > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = Math.max(0, a - 24); }
+  showPhotos();
   const f = $("#filters");
   if (f) { const on = () => f.classList.toggle("stuck", f.getBoundingClientRect().top <= (EMBED ? 1 : 68)); removeEventListener("scroll", window._pbs); window._pbs = on; addEventListener("scroll", on, { passive: true }); on(); }
 }
@@ -3575,7 +3940,7 @@ async function enter() {
 /* =====================================================================
    Turniere – steht komplett in tournaments.js, hier nur die Verbindung zur App
    ===================================================================== */
-const tour = window.PBTournaments ? window.PBTournaments.create({ st, LANG, esc, fmt, fTime, berlin, isoParts, openSheet, closeSheet, toast, friendly, render, canManage, toTop }) : null;
+const tour = window.PBTournaments ? window.PBTournaments.create({ st, LANG, esc, fmt, fTime, berlin, isoParts, openSheet, closeSheet, toast, friendly, render, canManage, toTop, photoBlock, photosOf }) : null;
 
 async function boot() {
   startTranslation();

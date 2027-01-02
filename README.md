@@ -18,11 +18,30 @@ Live at **https://app.padel-bros.de**.
 | DB changes | `supabase/migrations/` | SQL files, one per change, applied in filename order. |
 | Push sender | `supabase/functions/send-push/index.ts` | Supabase Edge Function (Deno) that sends Web Push for new rows in `notifications`. |
 
+## Menu and look
+
+The menu has **at most five entries**, defined in `navGroups()` in `app/index.html`. Each entry is a group whose pages are tabs.
+A new page becomes a tab in a group, not another menu entry.
+
+| Group | Tabs |
+|---|---|
+| Heute | Own shift first, then overdue, daily, next |
+| Aufgaben | Meine, Alle, Boards, Meldungen, Mehr (Team, Wiederkehrend, Erledigt) |
+| Dienstplan | – |
+| Termine | Events, Turniere, Trainings, Bewerbungen, Teams |
+| Club (admins) | Übersicht, Zuordnen, Trainings, Spieler, Logins |
+
+Players and trainers only have the trainings. Notifications are the bell at the top. Phones show the groups as a bar at the bottom.
+
+- **Orange** is only for the most important button on a page, **red** only for things that are overdue or need someone now. Titles and numbers are black.
+- Long lists use `section()` (shortened, "show all"), less important ones `foldList()` (collapsed).
+- **Photos** hang on tasks, reports, events, tournaments or the club (`photoBlock()`, table `photos`). The files are in the private bucket `fotos` and are only readable by people who may see the thing they belong to.
+
 ## Daily workflow
 
 1. Create a branch from `main` (never push to `main` directly).
 2. Test locally against the **test database**: `python3 scripts/dev-server.py` → open http://localhost:8000
-   (red "TEST-DATENBANK" badge bottom left). Log in with the email in `.env.test` and type the **code** from the mail.
+   (red "TEST-DATENBANK" badge on the left). Log in with the email in `.env.test` and type the **code** from the mail.
    See [Test environment](#test-environment) below for the one-time setup.
    Only if you really need live data: `python3 scripts/dev-server.py --live` → http://localhost:8001 (⚠️ real people, real data).
 3. **If you changed anything in `app/`, bump the cache name in `app/sw.js`**
@@ -42,6 +61,7 @@ Never edit the database "by hand" without also saving the SQL here.
 `supabase/migrations/20261101000000_baseline.sql` is an export of the live database (structure only,
 no data) and contains updates 1–25. It is already marked as applied and is never run again.
 Not included in the export: the `storage` schema (avatar bucket + its policies) and `pg_cron` jobs.
+The bucket for photos (`fotos`, private) **is** in a migration: `20270102230000_photos.sql`.
 
 After merging to `main`, GitHub Actions (`.github/workflows/supabase-deploy.yml`) runs every
 **new** file in `supabase/migrations/` on the **live** database. Write migrations that only add
@@ -54,9 +74,10 @@ A second, free Supabase project with the same structure as live and **fake data 
 | File | What |
 |---|---|
 | `.env.test` | Test project URL, anon key, DB connection string, your email. **Never committed.** Template: `.env.test.example` |
-| `scripts/test-db.sh` | `migrate` (run new migrations on the test DB), `seed` (load fake data), `reset` (wipe data + seed), `test` (check the tournament rules), `psql` (SQL shell). Refuses to run against live. |
+| `scripts/test-db.sh` | `migrate` (run new migrations on the test DB), `seed` (load fake data), `reset` (wipe data + seed), `test` (check the rules in `supabase/test/*_test.sql`), `psql` (SQL shell). Refuses to run against live. |
 | `supabase/test/seed.sql` | The fake data: 3 teams, 16 people, sessions, an absence with an applicant, tasks, an event, two months of shifts (some open). Your email from `.env.test` becomes super admin, planner and staff. |
 | `supabase/test/tournaments*_test.sql` | Rules of the tournament feature: what guests may do, waiting list, names, check-in, scores, groups, schedule, knockout, helper link. Rolled back at the end. |
+| `supabase/test/photos_test.sql` | Who may see, add and delete photos. Rolled back at the end. |
 | `supabase/test/overrides.sql` | Test-only fixes applied after migrations (push trigger points at the test project, not live). |
 | `scripts/test-login.sh` | Login without email: `scripts/test-login.sh` (you) or `scripts/test-login.sh lena` (any test person). Prints a code and a link. Needs `TEST_SUPABASE_SECRET_KEY` in `.env.test`. |
 | `scripts/dev-server.py` | Serves `app/` locally and the guest page at `/turnier/`. Default: test DB on :8000. `--live`: live DB on :8001. Doesn't modify `app/`. |

@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 GUEST = ROOT / "turnier"
 LIVE_REF = "nweoqhozcbrkihktqyqc"
-BADGE = ('<div style="position:fixed;left:8px;bottom:8px;z-index:99999;pointer-events:none;'
+BADGE = ('<div style="position:fixed;left:8px;bottom:72px;z-index:99999;pointer-events:none;'
          'background:#b3261e;color:#fff;font:600 11px/1 system-ui,sans-serif;letter-spacing:.06em;'
          'padding:6px 9px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.3)">TEST-DATENBANK</div>')
 

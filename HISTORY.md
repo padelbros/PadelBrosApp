@@ -197,6 +197,7 @@ Add a line here for every notable change (newest first).
 
 | Date | Change |
 |---|---|
+| 2027-01-02 | Simpler app: five menu entries with tabs, bell, bar at the bottom on phones; calmer colours; "Heute" starts with your own shift; "Meine" no longer shows other people's shift checklists; new page "Club" with numbers and next dates (admin area inside); photos on tasks, reports, events, tournaments and the club (migration `20270102230000`, table `photos`, private bucket `fotos`); service worker `pb-app-v35` |
 | 2027-01-02 | Tournaments: timed matches count games or points, first knockout round by hand, postpone a match or play a waiting one now (migration `20270102210000`, `tour_move_match`), guest page address; service worker `pb-app-v34` |
 | 2027-01-02 | Tournaments: One Point Challenge, gold/silver/bronze after the groups, set groups by hand, own court per group, change the schedule during play, Playtomic level as an optional switch (migration `20270102190000`, function `tour_plan`); service worker `pb-app-v33` |
 | 2027-01-02 | Tournaments, simpler: players scan one QR code and tap their name, self sign-up is an optional switch, first name is enough, name fields by number of players, optional label per tournament (migration `20270102170000`, function `tour_pick`) |

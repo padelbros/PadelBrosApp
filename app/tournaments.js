@@ -20,7 +20,7 @@ const CSS = `
 .pb .tu-line b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pb .tu-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .pb .tu-row:last-child{border-bottom:0}
-.pb .tu-no{flex:none;width:34px;text-align:center;font-family:var(--display);font-weight:800;font-size:19px;color:var(--orange)}
+.pb .tu-no{flex:none;width:34px;text-align:center;font-family:var(--display);font-weight:800;font-size:19px;color:var(--ink)}
 .pb .tu-name{all:unset;box-sizing:border-box;flex:1;min-width:0;cursor:pointer;padding:4px 0;overflow-wrap:anywhere;font-size:16.5px}
 .pb .tu-name:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:8px}
 .pb .tu-name small{display:block;color:var(--muted);font-size:14px}
@@ -46,7 +46,7 @@ const CSS = `
 .pb .tu-step button{min-height:56px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-family:var(--display);font-weight:800;font-size:26px;color:var(--ink)}
 .pb .tu-step input{width:100%;min-height:56px;text-align:center;border:1.5px solid var(--line);border-radius:14px;font-family:var(--display);font-weight:800;font-size:26px;color:var(--ink);background:#fff}
 .pb .tu-big{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.04em;color:var(--ink)}
-.pb .tu-back{background:none;border:0;padding:8px 0;font-family:var(--cond);font-weight:700;font-size:17px;color:var(--orange)}`;
+.pb .tu-back{background:none;border:0;padding:8px 0;font-family:var(--cond);font-weight:700;font-size:17px;color:var(--ink)}`;
 
 /* ---------------------------------------------------------------- reine Funktionen (ohne Oberfläche) */
 // „Mika“, „Mika Schmidt“ oder „Mika Schmidt, w“ – auch aus Excel (Tabulatoren) oder WhatsApp mit Nummerierung.
@@ -110,7 +110,7 @@ function create(X) {
   function start() {                                       // erstes Laden beim Öffnen des Reiters
     if (T.loading) return; T.loading = true;
     load().catch(e => { console.error(e); T.list = T.list || []; T.missing = /tour_|schema cache|does not exist/i.test(String(e?.message)); if (!T.missing) toast(friendly(e)); })
-      .finally(() => { T.loading = false; if (st.view === "turniere") render(true); });
+      .finally(() => { T.loading = false; if (st.view === "turniere" || st.view === "club") render(true); });
   }
   // Neue Anmeldungen: alle 10 Sekunden nachsehen, solange der Reiter offen ist
   setInterval(() => {
@@ -135,25 +135,25 @@ function create(X) {
   // ---------- Übersicht
   function view() {
     if (!T.list) { start(); return '<div class="loading">Lädt …</div>'; }
-    if (T.missing) return '<div class="wrap"><h1 class="display sm">Turniere.</h1><div class="empty"><b>Turniere sind noch nicht eingerichtet.</b>Das Datenbank-Update für Turniere fehlt noch.</div></div>';
+    if (T.missing) return '<div class="wrap"><div class="empty"><b>Turniere sind noch nicht eingerichtet.</b>Das Datenbank-Update für Turniere fehlt noch.</div></div>';
     const ev = T.id && evOf(T.id); if (ev) return detail(ev);
     T.id = null;
     const by = { next: [], live: [], past: [] }; for (const e of T.list) by[phase(e)].push(e);
     by.past.reverse();
     const q = T.pq.trim().toLowerCase(), L = T.tab === "past" && q ? by.past.filter(e => (e.title + " " + fDate(e.starts_at)).toLowerCase().includes(q)) : by[T.tab];
     const tab = (k, l) => `<button class="chip" aria-pressed="${T.tab === k}" data-tutab="${k}">${l}${by[k].length && k !== "past" ? ` (${by[k].length})` : ""}</button>`;
-    return `<div class="wrap"><h1 class="display sm">Turniere.</h1>
-      <div class="chips" style="margin:6px 0 14px;flex-wrap:wrap">${tab("next", "Kommende")}${tab("live", "Läuft gerade")}${tab("past", "Vergangene")}</div>
-      ${canManage() ? '<div class="tu-top"><button class="cta primary" data-tunew="1">Neues Turnier</button><button class="cta ghost" data-tucourts="1">Felder</button><button class="cta ghost" data-tustats="1">Statistik</button></div>' : '<div class="tu-top"><button class="cta ghost" data-tustats="1">Statistik</button></div>'}
+    return `<div class="wrap">
+      <div class="chips" style="margin:0 0 12px">${tab("next", "Kommende")}${tab("live", "Läuft")}${tab("past", "Vergangene")}</div>
+      ${canManage() ? '<div class="tu-top"><button class="cta small primary" data-tunew="1">Neues Turnier</button><button class="cta small ghost" data-tucourts="1">Felder</button><button class="cta small ghost" data-tustats="1">Statistik</button></div>' : '<div class="tu-top"><button class="cta small ghost" data-tustats="1">Statistik</button></div>'}
       ${T.tab === "past" && by.past.length > 5 ? `<input class="search" data-tupq placeholder="Vergangene Turniere suchen" value="${esc(T.pq)}">` : ""}
       <div id="tu-cards">${cards(L)}</div></div>`;
   }
   const cards = L => L.length ? L.map(card).join("") : `<div class="empty"><b>${{ next: "Noch nichts geplant.", live: "Gerade läuft kein Turnier.", past: "Noch keine vergangenen Turniere." }[T.tab]}</b>${T.tab === "next" && canManage() ? "Lege das nächste Turnier an und trage die Namen ein." : ""}</div>`;
   function card(ev) {
     const p = phase(ev), stat = ev.status === "abgesagt" ? "Abgesagt" : p === "past" ? "Beendet" : p === "live" ? "Läuft gerade" : signOpen(ev) ? "Anmeldung offen" : "Geplant";
-    return `<button class="card ${ev.status === "abgesagt" ? "st-abgesagt" : p === "live" ? "st-bewerber" : p === "past" ? "st-ersetzt" : "st-voll"}" data-tuopen="${ev.id}"><span class="edge"></span>
+    return `<button class="card ${ev.status === "abgesagt" ? "st-abgesagt" : p === "live" ? "st-bewerber" : p === "past" ? "st-ersetzt" : "st-voll"}" data-tuopen="${ev.id}"><span class="edge"></span>${X.photosOf("tour_event_id", ev.id).slice(0, 1).map(p => `<span class="cover"><img data-ph="${esc(p.path)}" alt=""></span>`).join("")}
       <span class="body" style="display:block"><span class="eyebrow" style="display:block">${fDate(ev.starts_at)}, ${fTime(ev.starts_at)} Uhr</span>
-      <span class="team" style="display:block;font-size:24px;margin-top:4px" data-notr>${esc(ev.title)}</span>
+      <span class="team" style="display:block;margin-top:4px" data-notr>${esc(ev.title)}</span>
       ${ev.tournaments.map(t => `<span class="tu-line"><span>${esc(tName(t))}</span><b>${t.play === "laeuft" ? "<span>läuft</span>" : t.play === "fertig" ? "<span>beendet</span>" : t.final ? "" : `${t.signed}/${t.max_players}${+t.waiting ? ` +${t.waiting}` : ""}`}</b></span>`).join("")}
       <span class="status"><i></i>${stat}</span></span></button>`;
   }
@@ -171,7 +171,7 @@ function create(X) {
       <h1 class="display sm" data-notr style="overflow-wrap:anywhere">${esc(ev.title)}</h1>
       <p class="intro">${fDate(ev.starts_at)}, ${fTime(ev.starts_at)}${ev.ends_at ? `–${fTime(ev.ends_at)}` : ""} Uhr</p>
       <div class="tu-top"><button class="cta primary small" data-tuqr="${ev.id}">QR-Code</button><button class="cta dark small" data-tushare="${ev.id}">Links und Beamer</button>
-        ${m ? `<button class="cta ghost small" data-tuedit="${ev.id}">Bearbeiten</button><button class="cta ghost small" data-tucopy="${ev.id}">Für neues Datum kopieren</button><button class="cta ghost small" data-tulogo="${ev.id}">Sponsor-Logo</button>` : ""}</div>${seg}
+        ${m ? `<button class="cta ghost small" data-tuedit="${ev.id}">Bearbeiten</button><button class="cta ghost small" data-tucopy="${ev.id}">Für neues Datum kopieren</button><button class="cta ghost small" data-tulogo="${ev.id}">Logo und Fotos</button>` : ""}</div>${seg}
       ${ev.status === "abgesagt" ? '<p class="note">Dieses Turnier ist abgesagt.</p>' : ""}
       ${ev.tournaments.length > 1 ? `<div class="chips" style="margin:0 0 14px;flex-wrap:wrap">${ev.tournaments.map(t => `<button class="chip" aria-pressed="${T.tid === t.id}" data-tut="${t.id}">${esc(tName(t))}${new Date(t.starts_at).getTime() !== new Date(ev.starts_at).getTime() ? `, ${fTime(t.starts_at)}` : ""}</button>`).join("")}</div>` : ""}
       <div id="tu-sum">${sums()}</div>
@@ -470,7 +470,8 @@ function create(X) {
     openSheet(`<h2>Sponsor-Logo</h2><p class="sub">Erscheint auf Beamer, Anmeldeseite und Siegerbild. Am besten ein PNG mit durchsichtigem Hintergrund.</p>
       <div id="tug-prev" data-notr style="border-radius:14px;padding:18px;display:grid;place-items:center;min-height:110px;margin-top:14px;background:${ev.logo_dark ? "#111" : "#F7F5F3"}">${okImg(old) ? `<img src="${old}" alt="" style="max-width:100%;max-height:90px">` : ""}</div>
       <label class="field"><span>Bild auswählen</span><input type="file" id="tug-file" data-tulogof="1" accept="image/png,image/jpeg,image/webp"></label><p class="tu-prev">Helle Logos bekommen automatisch eine dunkle Fläche.</p><p class="err hidden" id="tug-err"></p>
-      <div class="actions"><button class="cta primary" data-tulogook="${id}">Speichern</button>${ev.has_logo ? `<button class="cta danger" data-tulogodel="${id}">Logo entfernen</button>` : ""}<button class="cta ghost" data-close>Abbrechen</button></div>`);
+      <div class="actions"><button class="cta primary" data-tulogook="${id}">Speichern</button>${ev.has_logo ? `<button class="cta danger" data-tulogodel="${id}">Logo entfernen</button>` : ""}<button class="cta ghost" data-close>Abbrechen</button></div>
+      ${X.photoBlock("tour_event_id", id, canManage(), "Nur für euch in der App. Das erste Foto steht groß auf der Karte.")}`);
   }
   async function readLogo(file) {                            // verkleinern und prüfen, ob das Logo hell ist
     const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Dieses Bild lässt sich nicht öffnen.")); i.src = URL.createObjectURL(file); });
@@ -499,7 +500,8 @@ function create(X) {
   // ---------- Klicks (von index.html aufgerufen; true = erledigt)
   function click(D, b) {
     if (D.nav) stopLive();
-    if (D.nav === "turniere") { T.id = null; T.det = null; if (T.list) load().then(c => { if (c) paint(); }).catch(() => {}); return false; }
+    if (D.nav === "turniere" || (D.nav === "termine" && st.view === "turniere")) { T.id = null; T.det = null; if (T.list) load().then(c => { if (c) paint(); }).catch(() => {}); return false; }
+    if (D.nav === "club" && T.list && !T.missing) load().then(c => { if (c && st.view === "club") render(true); }).catch(() => {});
     if (!Object.keys(D).some(k => k.startsWith("tu"))) return false;
     if (D.tutab) { T.tab = D.tutab; render(true); return true; }
     if (D.tuopen) { T.id = D.tuopen; T.det = null; T.tid = null; T.f = "alle"; T.q = ""; T.seg = evOf(T.id)?.tournaments.some(t => t.play !== "bereit") ? "spiel" : "leute"; render(); toTop(); return true; }
@@ -594,7 +596,12 @@ function create(X) {
     if (el.id === "tun-n") { setCount(el.value); return $("[data-tunr]")?.focus(); }
     const nx = document.querySelector(`.pb [data-tunr="${+el.dataset.tunr + 1}"]`); if (nx) nx.focus(); else el.blur();
   });
-  return { view, click };
+  // Für die Club-Übersicht: kommende und laufende Turniere (beim ersten Mal wird geladen)
+  function upcoming() {
+    if (!T.list) { start(); return []; }
+    return T.list.filter(e => e.status === "geplant" && phase(e) !== "past").map(e => ({ id: e.id, at: e.starts_at, title: e.title, live: phase(e) === "live", signed: sum(e, "signed"), max: sum(e, "max_players") }));
+  }
+  return { view, click, upcoming, photos: logoSheet, inside: () => !!(T.id && T.list && evOf(T.id)) };
 }
 
 /* ---------------------------------------------------------------- Englisch (gleiche Regeln wie I18N_EN in index.html) */
@@ -604,7 +611,7 @@ const en = {
   "Bei den Namen gibt es dann ein Feld für das Level, und du kannst nach Level auslosen.": "There will be a level field next to each name, and you can seed the draw by level.", "Das Level muss zwischen 0 und 7 liegen, zum Beispiel 2,4.": "The level must be between 0 and 7, for example 2.4.",
   "Namen bearbeiten": "Edit names",
   "Kommende ({})": "Upcoming ({})", "Läuft gerade ({})": "Live now ({})", "{} Abend, {} Spiele, {} gewonnen": "{} event, {} matches, {} won", "{} Abende, {} Spiele, {} gewonnen": "{} events, {} matches, {} won",
-  "Turniere": "Tournaments", "Turniere.": "Tournaments.", "Kommende": "Upcoming", "Läuft gerade": "Live now", "Vergangene": "Past", "Neues Turnier": "New tournament", "Felder": "Courts",
+  "Turniere": "Tournaments", "Turniere.": "Tournaments.", "Kommende": "Upcoming", "Läuft": "Running", "Läuft ({})": "Running ({})", "Logo und Fotos": "Logo and photos", "Läuft gerade": "Live now", "Vergangene": "Past", "Neues Turnier": "New tournament", "Felder": "Courts",
   "Vergangene Turniere suchen": "Search past tournaments", "Noch nichts geplant.": "Nothing planned yet.", "Gerade läuft kein Turnier.": "No tournament is running.", "Noch keine vergangenen Turniere.": "No past tournaments yet.",
   "Turniere sind noch nicht eingerichtet.": "Tournaments aren't set up yet.", "Das Datenbank-Update für Turniere fehlt noch.": "The database update for tournaments is still missing.", "Damen": "Women", "Herren": "Men",
   "Mixed": "Mixed", "Offen": "Open to all", "Fortgeschritten": "Advanced", "Gruppen + KO": "Groups + knockout", "KO mit Trostrunde": "Knockout with consolation", "Champions-League-Modus": "Champions League format",

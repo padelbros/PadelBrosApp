@@ -10,6 +10,7 @@
   const css = document.createElement("style");
   css.textContent = `#pb-install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147482000;
     background:#111;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;font:500 15px/1.35 Barlow,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    @media (max-width:899px){#pb-install{bottom:calc(72px + env(safe-area-inset-bottom,0px))}}   /* über der Leiste unten */
     #pb-install img{width:44px;height:44px;border-radius:10px;flex:none;background:#fff}
     #pb-install b{display:block;font-size:16px}
     #pb-install button{appearance:none;border:0;border-radius:999px;padding:9px 14px;font:700 15px Barlow,system-ui,sans-serif;cursor:pointer}
