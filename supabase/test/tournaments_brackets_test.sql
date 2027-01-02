@@ -118,6 +118,21 @@ select pg_temp.ok((select bool_and(status = 'fertig') and string_agg(grp || ':' 
 select tour_undo(:'t1', null) \g /dev/null
 select pg_temp.ok((select count(*) = 18 from tour_matches where tournament_id = :'t1'), 'Zurücknehmen entfernt alle drei Runden, die Gruppen bleiben');
 
+-- ------------------------------------------------------------------ Spiel zurückstellen und vorziehen
+select tour_undo(:'t1', null) \g /dev/null
+select tour_start(:'t1', null, 1, 'gruppen_ko', '{"score":{"type":"time","minutes":15,"unit":"games"},"adv":2}', pg_temp.teams(), 1, (:'cs'::uuid[])[1:3], pg_temp.games((:'cs'::uuid[])[1:3])) \g /dev/null
+select id as g1 from tour_matches where tournament_id = :'t1' and key = 'g1-1' \gset
+select tour_move_match(:'g1', null, null, false) \g /dev/null
+select pg_temp.ok(pg_temp.live(:'t1') = '1=g1-2 2=g2-1 3=g3-1' and (select pos = (select max(pos) from tour_matches where tournament_id = :'t1') and court is null from tour_matches where id = :'g1'), 'Später spielen: das nächste Spiel der Gruppe rückt nach, das andere kommt ans Ende');
+select pg_temp.ok((select count(distinct pos) = 18 from tour_matches where tournament_id = :'t1'), 'Die Reihenfolge bleibt eindeutig');
+select tour_move_match(:'g1', null, :'c1', false) \g /dev/null
+select pg_temp.ok(pg_temp.live(:'t1') = '1=g1-1 2=g2-1 3=g3-1' and (select status = 'wartet' and court is null and pos > (select pos from tour_matches where id = :'g1') from tour_matches where tournament_id = :'t1' and key = 'g1-2'), 'Jetzt spielen: das laufende Spiel macht Platz und wartet');
+select tour_move_match(:'g1', null, :'c2', false) \g /dev/null
+select pg_temp.ok(pg_temp.live(:'t1') = '1=g2-1 2=g1-1 3=g3-1', 'Zwei laufende Spiele tauschen weiterhin das Feld');
+select tour_set_score(:'g1', null, 3, 4) \g /dev/null
+select pg_temp.ok((select sa = 3 and sb = 4 and status = 'fertig' from tour_matches where id = :'g1'), 'Auf Zeit nach Spielen: 3:4 wird gespeichert');
+select pg_temp.fails('authenticated', format('select tour_move_match(%L, null, null, false)', :'g1'), 'schon vorbei', 'Ein fertiges Spiel lässt sich nicht verschieben');
+
 -- ------------------------------------------------------------------ 5. One Point Challenge, einzeln
 select array_agg(start_no order by start_no) as p from tour_entries where tournament_id = :'t2' \gset
 select tour_start(:'t2', null, 1, 'onepoint', '{"score":{"type":"race","points":1},"fixed":true}', (select jsonb_agg(jsonb_build_array(x)) from unnest(:'p'::int[]) x), 1, array[:'c4']::uuid[], jsonb_build_array(

@@ -288,6 +288,14 @@ function bracket(teams, seeds, opt = {}) {
   const rank = m => m.kd === "platz3" ? 2.5 : m.kd === "trost" ? m.kr * 2 === N ? N / 2 - .5 : m.kr + (m.kr === 2 ? 1.2 : -.5) : m.kr;
   return out.sort((a, b) => rank(b) - rank(a) || a.i - b.i).map((m, p) => ({ ...m, p }));
 }
+// Erste Runde von Hand: pairs = [[Team, Team], …] in Spielreihenfolge, rest = alle Teams in der Reihenfolge, in der freie Plätze gefüllt werden.
+// Gibt die Setzliste für bracket() zurück, sodass genau diese Spiele entstehen. Wer nicht eingeteilt ist, bekommt zuerst die Freilose.
+const firstRound = T => { if (T < 2) return []; const ids = range(T), ms = bracket(ids.map(i => [i]), ids.map(i => i + 1)), N = ms[0].kr; return ms.filter(m => m.kr === N).map(m => [m.ta, m.tb]); };
+function seedsFor(T, pairs, rest) {
+  const out = Array(T).fill(null), used = new Set();
+  firstRound(T).forEach((s, j) => s.forEach((z, k) => { const t = pairs[j]?.[k]; if (t >= 1 && t <= T && !used.has(t)) { used.add(t); out[z - 1] = t; } }));
+  const left = rest.filter(t => !used.has(t)); return out.map(t => t ?? left.shift());
+}
 // Gold, Silber, Bronze: Nach den Gruppen spielen alle weiter, jede Runde in ihrem eigenen Baum. order = Teams vom besten zum schwächsten.
 // Die Größen: möglichst keine Freilose, Gold nie kleiner als Silber, Silber nie kleiner als Bronze.
 const CUPS = ["Gold", "Silber", "Bronze"], CUPS_EN = ["Gold", "Silver", "Bronze"], cupName = (g, en) => (en ? CUPS_EN : CUPS)[g - 1] || "";
@@ -410,5 +418,5 @@ function labels(players) {
   return out;
 }
 
-return { isRound, isKo, isPoint, cups, cupSizes, cupName, cupOf, snake, done, history, nextRound, ranking, table, groups, groupTables, groupCount, qualified, bracket, koLabel, league, leagueCut, koStanding, phaseStanding, leagueTable, standing, totals, makeTeams, seedTeams, teamLevel, orderQueue, roundRobin, estimate, minutesPerMatch, checkScore, noDraw, labels, gamesOf, rng, lot };
+return { isRound, isKo, isPoint, firstRound, seedsFor, cups, cupSizes, cupName, cupOf, snake, done, history, nextRound, ranking, table, groups, groupTables, groupCount, qualified, bracket, koLabel, league, leagueCut, koStanding, phaseStanding, leagueTable, standing, totals, makeTeams, seedTeams, teamLevel, orderQueue, roundRobin, estimate, minutesPerMatch, checkScore, noDraw, labels, gamesOf, rng, lot };
 });

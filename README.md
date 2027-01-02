@@ -110,6 +110,9 @@ in gold, silver and bronze (knockout matches with `grp` 1, 2, 3). "Spielplan än
 the tournament is running (`tour_plan`).
 
 **One Point Challenge:** a knockout where every match is a single point (`onepoint`, scoring "race" to 1), in pairs or alone.
+In every knockout the first round can be set by hand. "Später spielen" puts a called match back in the queue.
+
+**Timed matches** count games like normal padel (4:3, `unit: "games"`) or points (`unit: "points"`).
 
 **Playtomic level:** off by default, a switch per tournament (`use_level`). Only staff and helpers see levels.
 

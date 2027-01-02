@@ -117,6 +117,18 @@ for (const [T, G, courts] of [[12, 3, 3], [13, 3, 3], [16, 4, 2], [24, 6, 6], [1
   ok(r.matches.every((m, i) => m.p === i && !("on" in m)) && new Set(r.matches.slice(0, courts).map(m => m.g)).size === Math.min(G, courts), `${what}: zu Beginn spielt auf jedem Feld eine andere Gruppe`);
 }
 
+// ---------------------------------------------------------------- Erste Runde von Hand: genau diese Spiele, in dieser Reihenfolge
+for (const T of [3, 4, 5, 6, 7, 8, 11, 16, 24, 33, 48, 64, 100, 200]) {
+  const teams = Array.from({ length: T }, (_, i) => [i + 1]), F = E.firstRound(T), all = Array.from({ length: T }, (_, i) => i + 1), mix = all.slice().sort((a, b) => (a * 37) % 101 - (b * 37) % 101), N = 2 ** Math.ceil(Math.log2(T)), what = `${T} Teams, erste Runde von Hand`;
+  ok(F.length === T - N / 2, `${what}: ${T - N / 2} Spiele`);
+  const pairs = F.map((_, j) => [mix[2 * j], mix[2 * j + 1]]), S = E.seedsFor(T, pairs, all), ms = E.bracket(teams, S, { third: true }), r1 = ms.filter(m => m.kr === N && m.kd === "ko");
+  ok(new Set(S).size === T && r1.every((m, j) => [m.ta, m.tb].sort().join() === pairs[j].slice().sort().join() && m.p === j), `${what}: Paarungen und Reihenfolge stimmen`);
+  const half = pairs.map((p, j) => j % 2 ? [p[0], null] : j % 3 ? [null, null] : p), H = E.seedsFor(T, half, all), h1 = E.bracket(teams, H).filter(m => m.kr === N && m.kd === "ko");
+  ok(new Set(H).size === T && H.every(Boolean) && h1.every((m, j) => half[j].every(t => !t || [m.ta, m.tb].includes(t))), `${what}: Offenes wird ausgelost, Festgelegtes bleibt`);
+  ok(play(ms).ms.every(m => m.s !== "wartet"), `${what}: läuft durch`);
+}
+{ const S = { type: "time", minutes: 15, unit: "games" }; ok(E.checkScore(S, 3, 4, null, true) && E.checkScore(S, 3, 3, null, false) && !E.checkScore(S, 3, 3, null, true) && E.minutesPerMatch(S) === 18, "Auf Zeit nach Spielen: 3:4 geht, Unentschieden nur in der Gruppe"); }
+
 // ---------------------------------------------------------------- One Point Challenge: KO, ein Punkt pro Spiel, auch einzeln
 for (const T of [2, 5, 16, 33, 200]) { const alone = Array.from({ length: T }, (_, i) => [i + 1]), r = play(E.bracket(alone, alone.map((_, i) => i + 1), { third: true })).ms.map(m => ({ ...m, ph: 1 })), st = E.standing([{ no: 1, mode: "onepoint", set: {}, teams: alone, seed: 1 }], r, []);
   ok(st.length === T && st[0].rank === 1 && st.every(x => x.nos.length === 1 && x.rank), `One Point, ${T} einzeln: alle platziert`); }
